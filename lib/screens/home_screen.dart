@@ -3,6 +3,20 @@ import '../main.dart';
 import '../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
+class PartPaymentEntry {
+  PartPaymentEntry({
+    this.date,
+    String amount = '',
+  }) : amountController = TextEditingController(text: amount);
+
+  DateTime? date;
+  final TextEditingController amountController;
+
+  void dispose() {
+    amountController.dispose();
+  }
+}
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -11,6 +25,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+
+  final List<PartPaymentEntry> partPayments = [];
   final TextEditingController principalController =
   TextEditingController();
 
@@ -907,6 +923,12 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  void addPartPayment() {
+    setState(() {
+      partPayments.add(PartPaymentEntry());
+    });
+  }
+
   @override
   Widget build(BuildContext context,) {
     return Scaffold(
@@ -999,6 +1021,98 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
 
               const SizedBox(height: 24),
+
+              const SizedBox(height: 20),
+
+              ElevatedButton.icon(
+                onPressed: addPartPayment,
+                icon: const Icon(Icons.add),
+                label: const Text("Add Part Payment"),
+              ),
+              const SizedBox(height: 16),
+
+              ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: partPayments.length,
+                itemBuilder: (context, index) {
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  "Part Payment ${index + 1}",
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () {
+                                  setState(() {
+                                    partPayments[index].dispose();
+                                    partPayments.removeAt(index);
+                                  });
+                                },
+                                icon: const Icon(Icons.delete_outline),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              final DateTime initialDate =
+                                  partPayments[index].date ?? startDate ?? today;
+
+                              final DateTime? selectedDate = await showDatePicker(
+                                context: context,
+                                initialDate: initialDate,
+                                firstDate: startDate ?? firstAllowedDate,
+                                lastDate: endDate ?? today,
+                              );
+
+                              if (selectedDate == null) {
+                                return;
+                              }
+
+                              setState(() {
+                                partPayments[index].date = selectedDate;
+                              });
+                            },
+                            icon: const Icon(Icons.calendar_month),
+                            label: Text(
+                              partPayments[index].date == null
+                                  ? 'Choose Payment Date'
+                                  : formatDate(partPayments[index].date),
+                            ),
+                          ),
+
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: partPayments[index].amountController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: const InputDecoration(
+                              labelText: 'Payment Amount',
+                              prefixIcon: Icon(Icons.currency_rupee),
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
 
               FilledButton.icon(
                 onPressed: () {
@@ -1406,7 +1520,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   DropdownMenuItem(
-                    value: 'Calculate paymqent value - Subtract',
+                    value: 'Calculate payment value - Subtract',
                     child: Text(
                       l10n.paymentWithInterestSubtract,
                       maxLines: 2,
