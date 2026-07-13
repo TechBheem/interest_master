@@ -1,0 +1,145 @@
+{
+  "@@locale": "hi",
+
+  "appTitle": "इंटरेस्ट मास्टर",
+  "appSubtitle": "साधारण और चक्रवृद्धि ब्याज कैलकुलेटर",
+
+  "language": "भाषा",
+  "english": "अंग्रेज़ी",
+  "telugu": "तेलुगु",
+  "hindi": "हिन्दी",
+
+  "principalAmount": "मूलधन राशि",
+  "principalHint": "उदाहरण: 100000",
+
+  "interestType": "ब्याज का प्रकार",
+  "simpleInterest": "साधारण ब्याज",
+  "compoundInterest": "चक्रवृद्धि ब्याज",
+
+  "interestRateFormat": "ब्याज दर का प्रारूप",
+  "rupeesPerHundredPerMonth": "प्रति ₹100 प्रति माह ₹",
+  "annualPercentage": "वार्षिक प्रतिशत (%)",
+
+  "annualInterestRate": "वार्षिक ब्याज दर",
+  "annualRateHint": "उदाहरण: 12",
+  "perYear": "% प्रति वर्ष",
+
+  "monthlyInterestPerHundred": "प्रति ₹100 मासिक ब्याज",
+  "monthlyRateHint": "उदाहरण: 1.5",
+  "monthlyRateHelp": "उदाहरण: 1.5 का अर्थ है प्रति ₹100 प्रति माह ₹1.50",
+  "perHundredPerMonth": "प्रति ₹100/माह",
+
+  "compoundEvery": "चक्रवृद्धि अवधि",
+  "everyOneYear": "हर 1 वर्ष",
+  "everyTwoYears": "हर 2 वर्ष",
+  "everyThreeYears": "हर 3 वर्ष",
+  "everyFourYears": "हर 4 वर्ष",
+  "everyFiveYears": "हर 5 वर्ष",
+
+  "paymentMethod": "भुगतान का तरीका",
+  "noPayment": "कोई भुगतान नहीं",
+  "partPaymentContinueLoan": "आंशिक भुगतान - ऋण जारी रखें",
+  "fullPrincipalStopInterest": "पूरा मूलधन भुगतान - ब्याज रोकें",
+
+  "loanPeriod": "ऋण अवधि",
+  "loanStartDate": "ऋण प्रारंभ तिथि",
+  "finalCalculationDate": "अंतिम गणना तिथि",
+  "availableDates": "उपलब्ध तिथियाँ: 01-01-1990 से आज तक",
+  "chooseDate": "तिथि चुनें",
+
+  "partPaymentDetails": "आंशिक भुगतान विवरण",
+  "principalSettlementDetails": "मूलधन निपटान विवरण",
+  "partPaymentDate": "आंशिक भुगतान तिथि",
+  "principalPaymentDate": "मूलधन भुगतान तिथि",
+
+  "partPaymentAmount": "आंशिक भुगतान राशि",
+  "paymentAmountHint": "उदाहरण: 30000",
+
+  "partPaymentCalculation": "आंशिक भुगतान गणना",
+  "interestFirstReducePrincipal": "पहले ब्याज - फिर मूलधन कम करें",
+  "paymentWithInterestSubtract": "भुगतान में ब्याज जोड़कर - कुल से घटाएँ",
+
+  "interestFirstDescription": "भुगतान पहले उस तिथि तक जमा ब्याज को चुकाता है। शेष राशि मूलधन को कम करती है।",
+  "paymentSubtractDescription": "पहले पूरे ऋण की अंतिम राशि की गणना की जाती है। फिर आंशिक भुगतान और उसके ब्याज मूल्य को कुल राशि से घटाया जाता है।",
+
+  "fullPrincipalExplanation": "इस तिथि पर पूरा मूल मूलधन भुगतान किया हुआ माना जाएगा।",
+  "interestPaidSettlement": "निपटान तिथि पर भुगतान किया गया ब्याज",
+  "interestPaidHint": "केवल मूलधन चुकाया हो तो 0 दर्ज करें",
+
+  "calculateInterest": "ब्याज की गणना करें",
+  "clear": "साफ करें",
+
+  "calculationResult": "गणना परिणाम",
+  "loanDetails": "ऋण विवरण",
+  "completeLoanPeriod": "पूरी ऋण अवधि",
+  "loanToSettlementPeriod": "ऋण से निपटान तक की अवधि",
+
+  "from": "से",
+  "to": "तक",
+
+  "originalPrincipal": "प्रारंभिक मूलधन",
+  "interestRate": "ब्याज दर",
+
+  "interestCalculation": "ब्याज गणना",
+  "interestPeriod": "ब्याज अवधि",
+  "totalInterest": "कुल ब्याज",
+  "principal": "मूलधन",
+
+  "beforePartPayment": "आंशिक भुगतान से पहले",
+  "interestBeforePaymentPeriod": "भुगतान से पहले ब्याज अवधि",
+  "interestBeforePayment": "भुगतान से पहले ब्याज",
+
+  "paymentDate": "भुगतान तिथि",
+  "paymentReceived": "प्राप्त भुगतान",
+  "appliedToInterest": "ब्याज में समायोजित",
+  "appliedToPrincipal": "मूलधन में समायोजित",
+
+  "afterPartPayment": "आंशिक भुगतान के बाद",
+  "interestAfterPaymentPeriod": "भुगतान के बाद ब्याज अवधि",
+  "interestAfterPayment": "भुगतान के बाद ब्याज",
+  "remainingPrincipal": "शेष मूलधन",
+  "remainingInterest": "शेष ब्याज",
+
+  "originalLoanCalculation": "मूल ऋण गणना",
+  "originalLoanGrowthPeriod": "मूल ऋण वृद्धि अवधि",
+  "originalLoanInterest": "मूल ऋण ब्याज",
+  "originalTotalFinalDate": "अंतिम तिथि पर मूल कुल राशि",
+
+  "partPaymentCredit": "आंशिक भुगतान क्रेडिट",
+  "paymentInterestCreditPeriod": "भुगतान ब्याज क्रेडिट अवधि",
+  "interestCreditOnPayment": "भुगतान पर ब्याज क्रेडिट",
+  "paymentValueFinalDate": "अंतिम तिथि पर भुगतान मूल्य",
+
+  "principalSettlement": "मूलधन निपटान",
+  "interestUntilSettlementPeriod": "निपटान तिथि तक ब्याज अवधि",
+  "settlementDate": "निपटान तिथि",
+  "interestUntilSettlement": "निपटान तक ब्याज",
+  "principalPaid": "भुगतान किया गया मूलधन",
+  "interestPaid": "भुगतान किया गया ब्याज",
+
+  "finalPayableAmount": "अंतिम देय राशि",
+
+  "pleaseEnterValidPrincipal": "कृपया मान्य मूलधन राशि दर्ज करें।",
+  "pleaseSelectStartDate": "कृपया ऋण प्रारंभ तिथि चुनें।",
+  "pleaseSelectStartDateFirst": "कृपया पहले ऋण प्रारंभ तिथि चुनें।",
+  "pleaseSelectFinalDate": "कृपया अंतिम गणना तिथि चुनें।",
+  "finalDateAfterStartDate": "अंतिम तिथि प्रारंभ तिथि के बाद होनी चाहिए।",
+  "pleaseSelectPartPaymentDate": "कृपया आंशिक भुगतान तिथि चुनें।",
+  "pleaseEnterValidPartPayment": "कृपया मान्य आंशिक भुगतान राशि दर्ज करें।",
+  "partPaymentDateAfterStart": "आंशिक भुगतान तिथि ऋण प्रारंभ तिथि के बाद होनी चाहिए।",
+  "paymentDateAfterFinal": "आंशिक भुगतान तिथि अंतिम तिथि के बाद नहीं हो सकती।",
+  "pleaseSelectPrincipalPaymentDate": "कृपया मूलधन भुगतान तिथि चुनें।",
+  "principalPaymentDateAfterStart": "मूलधन भुगतान तिथि ऋण प्रारंभ तिथि के बाद होनी चाहिए।",
+  "interestPaidCannotBeNegative": "भुगतान किया गया ब्याज ऋणात्मक नहीं हो सकता।",
+  "invalidAnnualRate": "कृपया मान्य वार्षिक ब्याज दर दर्ज करें।",
+  "invalidMonthlyRate": "कृपया मान्य मासिक ब्याज दर दर्ज करें।",
+
+  "year": "वर्ष",
+  "years": "वर्ष",
+  "month": "महीना",
+  "months": "महीने",
+  "day": "दिन",
+  "days": "दिन",
+
+  "disclaimer": "अस्वीकरण: परिणाम चुनी गई गणना विधि पर आधारित अनुमान हैं। कृपया अपनी ऋण शर्तों के अनुसार राशि की पुष्टि करें।"
+}

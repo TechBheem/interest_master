@@ -1,0 +1,2040 @@
+import 'dart:math';
+import '../main.dart';
+import '../l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final TextEditingController principalController =
+  TextEditingController();
+
+  final TextEditingController annualRateController =
+  TextEditingController();
+
+  final TextEditingController monthlyRateController =
+  TextEditingController(text: '1.5');
+
+  final TextEditingController paymentAmountController =
+  TextEditingController();
+
+  final TextEditingController interestPaidController =
+  TextEditingController(text: '0');
+
+  String interestType = 'Simple Interest';
+
+  String rateType = 'Rupees per ₹100 per month';
+
+  String paymentMethod = 'No payment';
+
+  String partPaymentCalculationMethod =
+      'Interest first - Reduce principal';
+
+  int compoundPeriodYears = 1;
+
+  DateTime? startDate;
+  DateTime? endDate;
+  DateTime? paymentDate;
+
+  double? originalPrincipal;
+
+  double? firstPeriodInterest;
+  double? secondPeriodInterest;
+
+  double? totalInterest;
+  double? totalAmount;
+
+  double? paymentAmount;
+  double? amountAppliedToInterest;
+  double? amountAppliedToPrincipal;
+
+  double? remainingPrincipal;
+  double? remainingInterest;
+
+  double? originalFinalAmount;
+  double? paymentInterestCredit;
+  double? paymentValueOnFinalDate;
+
+  int? totalDays;
+  int? firstPeriodDays;
+  int? secondPeriodDays;
+
+  final DateTime firstAllowedDate = DateTime(1990, 1, 1);
+
+  DateTime get today {
+    final DateTime now = DateTime.now();
+
+    return DateTime(
+      now.year,
+      now.month,
+      now.day,
+    );
+  }
+
+  bool get isFutureValuePartPayment {
+    return paymentMethod == 'Part payment - Continue loan' &&
+        partPaymentCalculationMethod ==
+            'Calculate payment value - Subtract';
+  }
+
+  Future<void> selectStartDate() async {
+    final DateTime? selectedDate = await showDatePicker(
+      context: context,
+      initialDate: startDate ?? today,
+      firstDate: firstAllowedDate,
+      lastDate: today,
+      helpText: 'Select Loan Start Date',
+    );
+
+    if (selectedDate == null) {
+      return;
+    }
+
+    setState(() {
+      startDate = selectedDate;
+
+      if (endDate != null &&
+          endDate!.isBefore(selectedDate)) {
+        endDate = null;
+      }
+
+      if (paymentDate != null &&
+          paymentDate!.isBefore(selectedDate)) {
+        paymentDate = null;
+      }
+
+      clearResult();
+    });
+  }
+
+  Future<void> selectEndDate() async {
+    if (startDate == null) {
+      showMessage(
+        'Please select the loan start date first.',
+      );
+
+      return;
+    }
+
+    DateTime initialDate = endDate ?? today;
+
+    if (initialDate.isBefore(startDate!)) {
+      initialDate = startDate!;
+    }
+
+    final DateTime? selectedDate = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: startDate!,
+      lastDate: today,
+      helpText: 'Select Final Calculation Date',
+    );
+
+    if (selectedDate == null) {
+      return;
+    }
+
+    setState(() {
+      endDate = selectedDate;
+
+      if (paymentDate != null &&
+          paymentDate!.isAfter(selectedDate)) {
+        paymentDate = null;
+      }
+
+      clearResult();
+    });
+  }
+
+  Future<void> selectPaymentDate() async {
+    if (startDate == null) {
+      showMessage(
+        'Please select the loan start date first.',
+      );
+
+      return;
+    }
+
+    DateTime lastDate = today;
+
+    if (paymentMethod ==
+        'Part payment - Continue loan' &&
+        endDate != null) {
+      lastDate = endDate!;
+    }
+
+    if (lastDate.isBefore(startDate!)) {
+      showMessage(
+        'Please select a valid final calculation date.',
+      );
+
+      return;
+    }
+
+    DateTime initialDate =
+        paymentDate ?? lastDate;
+
+    if (initialDate.isBefore(startDate!)) {
+      initialDate = startDate!;
+    }
+
+    if (initialDate.isAfter(lastDate)) {
+      initialDate = lastDate;
+    }
+
+    final DateTime? selectedDate = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: startDate!,
+      lastDate: lastDate,
+      helpText: 'Select Payment Date',
+    );
+
+    if (selectedDate == null) {
+      return;
+    }
+
+    setState(() {
+      paymentDate = selectedDate;
+      clearResult();
+    });
+  }
+
+  void calculateInterest() {
+    FocusScope.of(context).unfocus();
+
+    clearResult();
+
+    final double? principal =
+    double.tryParse(
+      principalController.text.trim(),
+    );
+
+    if (principal == null || principal <= 0) {
+      showMessage(
+        'Please enter a valid principal amount.',
+      );
+
+      return;
+    }
+
+    if (startDate == null) {
+      showMessage(
+        'Please select the loan start date.',
+      );
+
+      return;
+    }
+
+    if (paymentMethod == 'No payment') {
+      calculateWithoutPayment(principal);
+      return;
+    }
+
+    if (paymentMethod ==
+        'Part payment - Continue loan') {
+      calculatePartPayment(principal);
+      return;
+    }
+
+    calculateFullPrincipalSettlement(principal);
+  }
+
+  void calculateWithoutPayment(double principal,) {
+    if (endDate == null) {
+      showMessage(
+        'Please select the final calculation date.',
+      );
+
+      return;
+    }
+
+    final int days =
+        endDate!.difference(startDate!).inDays;
+
+    if (days <= 0) {
+      showMessage(
+        'Final date must be after the start date.',
+      );
+
+      return;
+    }
+
+    final double interest =
+    calculatePeriodInterest(
+      principal,
+      days,
+    );
+
+    setState(() {
+      originalPrincipal = principal;
+
+      totalDays = days;
+
+      totalInterest = interest;
+
+      remainingPrincipal = principal;
+      remainingInterest = interest;
+
+      totalAmount = principal + interest;
+    });
+  }
+
+  void calculatePartPayment(double principal,) {
+    if (endDate == null) {
+      showMessage(
+        'Please select the final calculation date.',
+      );
+
+      return;
+    }
+
+    if (paymentDate == null) {
+      showMessage(
+        'Please select the part-payment date.',
+      );
+
+      return;
+    }
+
+    final double? paidAmount =
+    double.tryParse(
+      paymentAmountController.text.trim(),
+    );
+
+    if (paidAmount == null ||
+        paidAmount <= 0) {
+      showMessage(
+        'Please enter a valid part-payment amount.',
+      );
+
+      return;
+    }
+
+    if (!paymentDate!.isAfter(startDate!)) {
+      showMessage(
+        'Part-payment date must be after the loan start date.',
+      );
+
+      return;
+    }
+
+    if (paymentDate!.isAfter(endDate!)) {
+      showMessage(
+        'Part-payment date cannot be after the final date.',
+      );
+
+      return;
+    }
+
+    if (partPaymentCalculationMethod ==
+        'Calculate payment value - Subtract') {
+      calculateFutureValuePartPayment(
+        principal: principal,
+        paidAmount: paidAmount,
+      );
+
+      return;
+    }
+
+    calculateInterestFirstPartPayment(
+      principal: principal,
+      paidAmount: paidAmount,
+    );
+  }
+
+  void calculateInterestFirstPartPayment({
+    required double principal,
+    required double paidAmount,
+  }) {
+    final int daysBeforePayment =
+        paymentDate!.difference(startDate!).inDays;
+
+    final int daysAfterPayment =
+        endDate!.difference(paymentDate!).inDays;
+
+    final double interestBeforePayment =
+    calculatePeriodInterest(
+      principal,
+      daysBeforePayment,
+    );
+
+    final double appliedToInterest =
+    min(
+      paidAmount,
+      interestBeforePayment,
+    ).toDouble();
+
+    final double paymentRemaining =
+        paidAmount - appliedToInterest;
+
+    final double appliedToPrincipal =
+    min(
+      paymentRemaining,
+      principal,
+    ).toDouble();
+
+    final double principalBalance =
+    max(
+      0,
+      principal - appliedToPrincipal,
+    ).toDouble();
+
+    final double unpaidPreviousInterest =
+    max(
+      0,
+      interestBeforePayment -
+          appliedToInterest,
+    ).toDouble();
+
+    final double interestAfterPayment =
+    principalBalance > 0 &&
+        daysAfterPayment > 0
+        ? calculatePeriodInterest(
+      principalBalance,
+      daysAfterPayment,
+    )
+        : 0;
+
+    final double finalInterest =
+        unpaidPreviousInterest +
+            interestAfterPayment;
+
+    final double finalPayable =
+        principalBalance + finalInterest;
+
+    setState(() {
+      originalPrincipal = principal;
+
+      paymentAmount = paidAmount;
+
+      firstPeriodDays = daysBeforePayment;
+      secondPeriodDays = daysAfterPayment;
+
+      totalDays =
+          daysBeforePayment + daysAfterPayment;
+
+      firstPeriodInterest =
+          interestBeforePayment;
+
+      secondPeriodInterest =
+          interestAfterPayment;
+
+      amountAppliedToInterest =
+          appliedToInterest;
+
+      amountAppliedToPrincipal =
+          appliedToPrincipal;
+
+      remainingPrincipal =
+          principalBalance;
+
+      remainingInterest =
+          finalInterest;
+
+      totalInterest =
+          interestBeforePayment +
+              interestAfterPayment;
+
+      totalAmount = finalPayable;
+    });
+  }
+
+  void calculateFutureValuePartPayment({
+    required double principal,
+    required double paidAmount,
+  }) {
+    final int fullLoanDays =
+        endDate!.difference(startDate!).inDays;
+
+    final int paymentGrowthDays =
+        endDate!.difference(paymentDate!).inDays;
+
+    final int daysBeforePayment =
+        paymentDate!.difference(startDate!).inDays;
+
+    if (fullLoanDays <= 0) {
+      showMessage(
+        'Final date must be after the loan start date.',
+      );
+
+      return;
+    }
+
+    if (paymentGrowthDays < 0) {
+      showMessage(
+        'Payment date cannot be after the final date.',
+      );
+
+      return;
+    }
+
+    final double fullLoanInterest =
+    calculatePeriodInterest(
+      principal,
+      fullLoanDays,
+    );
+
+    final double fullLoanFinalAmount =
+        principal + fullLoanInterest;
+
+    final double paymentCreditInterest =
+    paymentGrowthDays > 0
+        ? calculatePeriodInterest(
+      paidAmount,
+      paymentGrowthDays,
+    )
+        : 0;
+
+    final double paymentFinalValue =
+        paidAmount + paymentCreditInterest;
+
+    final double finalPayable =
+    max(
+      0,
+      fullLoanFinalAmount -
+          paymentFinalValue,
+    ).toDouble();
+
+    setState(() {
+      originalPrincipal = principal;
+
+      totalDays = fullLoanDays;
+
+      firstPeriodDays = daysBeforePayment;
+      secondPeriodDays = paymentGrowthDays;
+
+      firstPeriodInterest =
+          fullLoanInterest;
+
+      secondPeriodInterest =
+          paymentCreditInterest;
+
+      totalInterest =
+          fullLoanInterest;
+
+      paymentAmount = paidAmount;
+
+      originalFinalAmount =
+          fullLoanFinalAmount;
+
+      paymentInterestCredit =
+          paymentCreditInterest;
+
+      paymentValueOnFinalDate =
+          paymentFinalValue;
+
+      remainingPrincipal = null;
+      remainingInterest = null;
+
+      amountAppliedToPrincipal = null;
+      amountAppliedToInterest = null;
+
+      totalAmount = finalPayable;
+    });
+  }
+
+  void calculateFullPrincipalSettlement(double principal,) {
+    if (paymentDate == null) {
+      showMessage(
+        'Please select the principal payment date.',
+      );
+
+      return;
+    }
+
+    if (!paymentDate!.isAfter(startDate!)) {
+      showMessage(
+        'Principal payment date must be after the loan start date.',
+      );
+
+      return;
+    }
+
+    final double enteredInterestPaid =
+        double.tryParse(
+          interestPaidController.text.trim(),
+        ) ??
+            0;
+
+    if (enteredInterestPaid < 0) {
+      showMessage(
+        'Interest paid cannot be negative.',
+      );
+
+      return;
+    }
+
+    final int settlementDays =
+        paymentDate!.difference(startDate!).inDays;
+
+    final double interestUntilSettlement =
+    calculatePeriodInterest(
+      principal,
+      settlementDays,
+    );
+
+    final double interestPaid =
+    min(
+      enteredInterestPaid,
+      interestUntilSettlement,
+    ).toDouble();
+
+    final double interestBalance =
+    max(
+      0,
+      interestUntilSettlement -
+          interestPaid,
+    ).toDouble();
+
+    setState(() {
+      originalPrincipal = principal;
+
+      totalDays = settlementDays;
+      firstPeriodDays = settlementDays;
+
+      firstPeriodInterest =
+          interestUntilSettlement;
+
+      secondPeriodInterest = 0;
+
+      paymentAmount =
+          principal + interestPaid;
+
+      amountAppliedToPrincipal =
+          principal;
+
+      amountAppliedToInterest =
+          interestPaid;
+
+      remainingPrincipal = 0;
+      remainingInterest =
+          interestBalance;
+
+      totalInterest =
+          interestUntilSettlement;
+
+      totalAmount = interestBalance;
+    });
+  }
+
+  double calculatePeriodInterest(double principal,
+      int days,) {
+    if (days <= 0 || principal <= 0) {
+      return 0;
+    }
+
+    final double totalYears =
+        days / 365.2425;
+
+    final double totalMonths =
+        days / 30.436875;
+
+    if (rateType == 'Annual Percentage') {
+      final double? annualPercentage =
+      double.tryParse(
+        annualRateController.text.trim(),
+      );
+
+      if (annualPercentage == null ||
+          annualPercentage <= 0) {
+        throw const FormatException(
+          'Please enter a valid annual interest rate.',
+        );
+      }
+
+      final double annualRate =
+          annualPercentage / 100;
+
+      if (interestType ==
+          'Simple Interest') {
+        return principal *
+            annualRate *
+            totalYears;
+      }
+
+      return calculateYearBlockCompoundInterest(
+        principal: principal,
+        totalYears: totalYears,
+        annualRate: annualRate,
+        compoundEveryYears:
+        compoundPeriodYears,
+      );
+    }
+
+    final double? monthlyRatePerHundred =
+    double.tryParse(
+      monthlyRateController.text.trim(),
+    );
+
+    if (monthlyRatePerHundred == null ||
+        monthlyRatePerHundred <= 0) {
+      throw const FormatException(
+        'Please enter a valid monthly interest rate.',
+      );
+    }
+
+    final double monthlyRate =
+        monthlyRatePerHundred / 100;
+
+    if (interestType == 'Simple Interest') {
+      return principal *
+          monthlyRate *
+          totalMonths;
+    }
+
+    return calculateMonthBlockCompoundInterest(
+      principal: principal,
+      totalMonths: totalMonths,
+      monthlyRate: monthlyRate,
+      compoundEveryYears:
+      compoundPeriodYears,
+    );
+  }
+
+  double calculateYearBlockCompoundInterest({
+    required double principal,
+    required double totalYears,
+    required double annualRate,
+    required int compoundEveryYears,
+  }) {
+    double currentPrincipal = principal;
+    double remainingYears = totalYears;
+
+    final double blockYears =
+    compoundEveryYears.toDouble();
+
+    while (remainingYears >= blockYears) {
+      final double blockInterest =
+          currentPrincipal *
+              annualRate *
+              blockYears;
+
+      currentPrincipal += blockInterest;
+      remainingYears -= blockYears;
+    }
+
+    if (remainingYears > 0) {
+      final double remainingInterest =
+          currentPrincipal *
+              annualRate *
+              remainingYears;
+
+      currentPrincipal += remainingInterest;
+    }
+
+    return currentPrincipal - principal;
+  }
+
+  double calculateMonthBlockCompoundInterest({
+    required double principal,
+    required double totalMonths,
+    required double monthlyRate,
+    required int compoundEveryYears,
+  }) {
+    double currentPrincipal = principal;
+    double remainingMonths = totalMonths;
+
+    final double blockMonths =
+        compoundEveryYears * 12.0;
+
+    while (remainingMonths >= blockMonths) {
+      final double blockInterest =
+          currentPrincipal *
+              monthlyRate *
+              blockMonths;
+
+      currentPrincipal += blockInterest;
+      remainingMonths -= blockMonths;
+    }
+
+    if (remainingMonths > 0) {
+      final double remainingInterest =
+          currentPrincipal *
+              monthlyRate *
+              remainingMonths;
+
+      currentPrincipal += remainingInterest;
+    }
+
+    return currentPrincipal - principal;
+  }
+
+  void clearCalculator() {
+    principalController.clear();
+    annualRateController.clear();
+
+    monthlyRateController.text = '1.5';
+
+    paymentAmountController.clear();
+    interestPaidController.text = '0';
+
+    setState(() {
+      interestType = 'Simple Interest';
+
+      rateType =
+      'Rupees per ₹100 per month';
+
+      paymentMethod = 'No payment';
+
+      partPaymentCalculationMethod =
+      'Interest first - Reduce principal';
+
+      compoundPeriodYears = 1;
+
+      startDate = null;
+      endDate = null;
+      paymentDate = null;
+
+      clearResult();
+    });
+  }
+
+  void clearResult() {
+    originalPrincipal = null;
+
+    firstPeriodInterest = null;
+    secondPeriodInterest = null;
+
+    totalInterest = null;
+    totalAmount = null;
+
+    paymentAmount = null;
+
+    amountAppliedToInterest = null;
+    amountAppliedToPrincipal = null;
+
+    remainingPrincipal = null;
+    remainingInterest = null;
+
+    originalFinalAmount = null;
+    paymentInterestCredit = null;
+    paymentValueOnFinalDate = null;
+
+    totalDays = null;
+    firstPeriodDays = null;
+    secondPeriodDays = null;
+  }
+
+  void showMessage(String message,) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  String formatDate(DateTime? date,) {
+    if (date == null) {
+      return AppLocalizations.of(context)!.chooseDate;
+    }
+
+    final String day =
+    date.day.toString().padLeft(2, '0');
+
+    final String month =
+    date.month.toString().padLeft(2, '0');
+
+    return '$day-$month-${date.year}';
+  }
+
+  String formatDetailedDuration(DateTime from,
+      DateTime to,) {
+    if (to.isBefore(from)) {
+      return 'Invalid duration';
+    }
+
+    int years = to.year - from.year;
+    int months = to.month - from.month;
+    int days = to.day - from.day;
+
+    if (days < 0) {
+      months--;
+
+      final DateTime previousMonth =
+      DateTime(to.year, to.month, 0);
+
+      days += previousMonth.day;
+    }
+
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+
+    final List<String> parts = [];
+
+    if (years > 0) {
+      parts.add(
+        '$years ${years == 1 ? 'year' : 'years'}',
+      );
+    }
+
+    if (months > 0) {
+      parts.add(
+        '$months ${months == 1 ? 'month' : 'months'}',
+      );
+    }
+
+    if (days > 0 || parts.isEmpty) {
+      parts.add(
+        '$days ${days == 1 ? 'day' : 'days'}',
+      );
+    }
+
+    return parts.join(', ');
+  }
+
+  String formatCurrency(double value,) {
+    return '₹${value.toStringAsFixed(2)}';
+  }
+
+  @override
+  void dispose() {
+    principalController.dispose();
+    annualRateController.dispose();
+    monthlyRateController.dispose();
+
+    paymentAmountController.dispose();
+    interestPaidController.dispose();
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context,) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          AppLocalizations.of(context)!.appTitle,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        actions: [
+
+          PopupMenuButton<Locale>(
+
+            icon: const Icon(Icons.language),
+
+            onSelected: (locale) {
+              InterestMasterApp.of(context)
+                  ?.changeLanguage(locale);
+            },
+
+            itemBuilder: (context) =>
+            [
+
+              const PopupMenuItem(
+                value: Locale('en'),
+                child: Text('English'),
+              ),
+
+              const PopupMenuItem(
+                value: Locale('te'),
+                child: Text('తెలుగు'),
+              ),
+
+              const PopupMenuItem(
+                value: Locale('hi'),
+                child: Text('हिन्दी'),
+              ),
+
+            ],
+
+          ),
+
+        ],
+        centerTitle: true,
+        backgroundColor:
+        Theme
+            .of(context)
+            .colorScheme
+            .primaryContainer,
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment:
+            CrossAxisAlignment.stretch,
+            children: [
+              _buildHeaderCard(),
+              const SizedBox(height: 18),
+
+              _buildPrincipalField(),
+              const SizedBox(height: 16),
+
+              _buildInterestTypeSelector(),
+              const SizedBox(height: 16),
+
+              _buildRateTypeSelector(),
+              const SizedBox(height: 16),
+
+              _buildRateInput(),
+
+              if (interestType ==
+                  'Compound Interest') ...[
+                const SizedBox(height: 16),
+                _buildCompoundPeriodSelector(),
+              ],
+
+              const SizedBox(height: 20),
+
+              _buildPaymentMethodSelector(),
+              const SizedBox(height: 16),
+
+              _buildDateSection(),
+
+              if (paymentMethod !=
+                  'No payment') ...[
+                const SizedBox(height: 16),
+                _buildPaymentSection(),
+              ],
+
+              const SizedBox(height: 24),
+
+              FilledButton.icon(
+                onPressed: () {
+                  try {
+                    calculateInterest();
+                  } on FormatException catch (error) {
+                    showMessage(
+                      error.message,
+                    );
+                  }
+                },
+                icon: const Icon(
+                  Icons.calculate,
+                ),
+                label: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Text(
+                    AppLocalizations.of(context)!.calculateInterest,
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              OutlinedButton.icon(
+                onPressed: clearCalculator,
+                icon: const Icon(
+                  Icons.refresh,
+                ),
+                label: Text(
+                  AppLocalizations.of(context)!.clear,
+                ),
+              ),
+
+              if (totalAmount != null) ...[
+                const SizedBox(height: 24),
+                _buildResultCard(),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeaderCard() {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Card(
+      elevation: 0,
+      color: Theme
+          .of(context)
+          .colorScheme
+          .primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            const Icon(
+              Icons.account_balance_wallet,
+              size: 50,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              l10n.appTitle,
+              style: const TextStyle(
+                fontSize: 25,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.appSubtitle,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPrincipalField() {
+    final l10n = AppLocalizations.of(context)!;
+
+    return TextField(
+      controller: principalController,
+      keyboardType: const TextInputType.numberWithOptions(
+        decimal: true,
+      ),
+      decoration: InputDecoration(
+        labelText: l10n.principalAmount,
+        hintText: l10n.principalHint,
+        prefixIcon: const Icon(Icons.currency_rupee),
+        border: const OutlineInputBorder(),
+      ),
+    );
+  }
+
+  Widget _buildInterestTypeSelector() {
+    final l10n = AppLocalizations.of(context)!;
+
+    return DropdownButtonFormField<String>(
+      initialValue: interestType,
+      decoration: InputDecoration(
+        labelText: l10n.interestType,
+        prefixIcon: const Icon(Icons.trending_up),
+        border: const OutlineInputBorder(),
+      ),
+      items: [
+        DropdownMenuItem(
+          value: 'Simple Interest',
+          child: Text(l10n.simpleInterest),
+        ),
+        DropdownMenuItem(
+          value: 'Compound Interest',
+          child: Text(l10n.compoundInterest),
+        ),
+      ],
+      onChanged: (String? value) {
+        if (value == null) return;
+
+        setState(() {
+          interestType = value;
+          clearResult();
+        });
+      },
+    );
+  }
+
+  Widget _buildRateTypeSelector() {
+    final l10n = AppLocalizations.of(context)!;
+
+    return DropdownButtonFormField<String>(
+      initialValue: rateType,
+      decoration: InputDecoration(
+        labelText: l10n.interestRateFormat,
+        prefixIcon: const Icon(Icons.percent),
+        border: const OutlineInputBorder(),
+      ),
+      items: [
+        DropdownMenuItem(
+          value: 'Rupees per ₹100 per month',
+          child: Text(l10n.rupeesPerHundredPerMonth),
+        ),
+        DropdownMenuItem(
+          value: 'Annual Percentage',
+          child: Text(l10n.annualPercentage),
+        ),
+      ],
+      onChanged: (String? value) {
+        if (value == null) return;
+
+        setState(() {
+          rateType = value;
+          clearResult();
+        });
+      },
+    );
+  }
+
+  Widget _buildRateInput() {
+    final l10n = AppLocalizations.of(context)!;
+
+    if (rateType == 'Annual Percentage') {
+      return TextField(
+        controller: annualRateController,
+        keyboardType: const TextInputType.numberWithOptions(
+          decimal: true,
+        ),
+        onChanged: (_) {
+          setState(clearResult);
+        },
+        decoration: InputDecoration(
+          labelText: l10n.annualInterestRate,
+          hintText: l10n.annualRateHint,
+          prefixIcon: const Icon(Icons.percent),
+          suffixText: l10n.perYear,
+          border: const OutlineInputBorder(),
+        ),
+      );
+    }
+
+    return TextField(
+      controller: monthlyRateController,
+      keyboardType: const TextInputType.numberWithOptions(
+        decimal: true,
+      ),
+      onChanged: (_) {
+        setState(clearResult);
+      },
+      decoration: InputDecoration(
+        labelText: l10n.monthlyInterestPerHundred,
+        hintText: l10n.monthlyRateHint,
+        helperText: l10n.monthlyRateHelp,
+        prefixIcon: const Icon(Icons.currency_rupee),
+        suffixText: l10n.perHundredPerMonth,
+        border: const OutlineInputBorder(),
+      ),
+    );
+  }
+
+  Widget _buildCompoundPeriodSelector() {
+    final l10n = AppLocalizations.of(context)!;
+    return DropdownButtonFormField<int>(
+      key: ValueKey(
+        compoundPeriodYears,
+      ),
+      initialValue: compoundPeriodYears,
+      decoration: InputDecoration(
+        labelText: l10n.compoundEvery,
+        prefixIcon: Icon(Icons.autorenew),
+        border: OutlineInputBorder(),
+      ),
+      items: [
+        DropdownMenuItem(
+          value: 1,
+          child: Text('1 ${l10n.year}'),
+        ),
+
+        DropdownMenuItem(
+          value: 2,
+          child: Text('2 ${l10n.years}'),
+        ),
+
+        DropdownMenuItem(
+          value: 3,
+          child: Text('3 ${l10n.years}'),
+        ),
+
+        DropdownMenuItem(
+          value: 5,
+          child: Text('5 ${l10n.years}'),
+        ),
+      ],
+      onChanged: (int? value) {
+        if (value == null) {
+          return;
+        }
+
+        setState(() {
+          compoundPeriodYears = value;
+          clearResult();
+        });
+      },
+    );
+  }
+
+  Widget _buildPaymentMethodSelector() {
+    final l10n = AppLocalizations.of(context)!;
+
+    return DropdownButtonFormField<String>(
+      initialValue: paymentMethod,
+      decoration: InputDecoration(
+        labelText: l10n.paymentMethod,
+        prefixIcon: const Icon(Icons.payments),
+        border: const OutlineInputBorder(),
+      ),
+      items: [
+        DropdownMenuItem(
+          value: 'No payment',
+          child: Text(l10n.noPayment),
+        ),
+        DropdownMenuItem(
+          value: 'Part payment - Continue loan',
+          child: Text(l10n.partPaymentContinueLoan),
+        ),
+        DropdownMenuItem(
+          value: 'Full principal payment - Stop interest',
+          child: Text(l10n.fullPrincipalStopInterest),
+        ),
+      ],
+      onChanged: (String? value) {
+        if (value == null) return;
+
+        setState(() {
+          paymentMethod = value;
+          partPaymentCalculationMethod =
+          'Interest first - Reduce principal';
+          paymentDate = null;
+          paymentAmountController.clear();
+          interestPaidController.text = '0';
+          clearResult();
+        });
+      },
+    );
+  }
+
+  Widget _buildDateSection() {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Card(
+      elevation: 0,
+      color: Theme
+          .of(context)
+          .colorScheme
+          .surfaceContainerHighest,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.loanPeriod,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 14),
+            _buildDateButton(
+              label: l10n.loanStartDate,
+              value: formatDate(startDate),
+              onPressed: selectStartDate,
+            ),
+            if (paymentMethod !=
+                'Full principal payment - Stop interest') ...[
+              const SizedBox(height: 12),
+              _buildDateButton(
+                label: l10n.finalCalculationDate,
+                value: formatDate(endDate),
+                onPressed: selectEndDate,
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              l10n.availableDates,
+              style: const TextStyle(fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPaymentSection() {
+    final l10n = AppLocalizations.of(context)!;
+
+    final bool isPartPayment =
+        paymentMethod == 'Part payment - Continue loan';
+
+    return Card(
+      elevation: 0,
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              isPartPayment
+                  ? l10n.partPaymentDetails
+                  : l10n.principalSettlementDetails,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 14),
+
+            _buildDateButton(
+              label: isPartPayment
+                  ? l10n.partPaymentDate
+                  : l10n.principalPaymentDate,
+              value: formatDate(paymentDate),
+              onPressed: selectPaymentDate,
+            ),
+
+            const SizedBox(height: 14),
+
+            if (isPartPayment) ...[
+              TextField(
+                controller: paymentAmountController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                onChanged: (_) {
+                  setState(clearResult);
+                },
+                decoration: InputDecoration(
+                  labelText: l10n.partPaymentAmount,
+                  hintText: l10n.paymentAmountHint,
+                  prefixIcon: const Icon(Icons.currency_rupee),
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+
+              const SizedBox(height: 14),
+
+              DropdownButtonFormField<String>(
+                initialValue: partPaymentCalculationMethod,
+                decoration: InputDecoration(
+                  labelText: l10n.partPaymentCalculation,
+                  prefixIcon: const Icon(Icons.calculate_outlined),
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: 'Interest first - Reduce principal',
+                    child: Text(
+                      l10n.interestFirstReducePrincipal,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 'Calculate paymqent value - Subtract',
+                    child: Text(
+                      l10n.paymentWithInterestSubtract,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+                onChanged: (String? value) {
+                  if (value == null) return;
+
+                  setState(() {
+                    partPaymentCalculationMethod = value;
+                    clearResult();
+                  });
+                },
+              ),
+
+              const SizedBox(height: 10),
+
+              Text(
+                partPaymentCalculationMethod ==
+                    'Calculate payment value - Subtract'
+                    ? l10n.paymentSubtractDescription
+                    : l10n.interestFirstDescription,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ] else ...[
+              Text(
+                l10n.fullPrincipalExplanation,
+              ),
+
+              const SizedBox(height: 14),
+
+              TextField(
+                controller: interestPaidController,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                onChanged: (_) {
+                  setState(clearResult);
+                },
+                decoration: InputDecoration(
+                  labelText: l10n.interestPaidSettlement,
+                  hintText: l10n.interestPaidHint,
+                  prefixIcon: const Icon(Icons.currency_rupee),
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDateButton({
+    required String label,
+    required String value,
+    required VoidCallback onPressed,
+  }) {
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 15,
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.calendar_month,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(label),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPeriodCard({
+    required String title,
+    required DateTime? fromDate,
+    required DateTime? toDate,
+    required IconData icon,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    if (fromDate == null || toDate == null) {
+      return const SizedBox.shrink();
+    }
+
+    final int days =
+        toDate
+            .difference(fromDate)
+            .inDays;
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(
+        bottom: 14,
+      ),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Theme
+            .of(context)
+            .colorScheme
+            .surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: Theme
+              .of(context)
+              .colorScheme
+              .outlineVariant,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                icon,
+                size: 20,
+                color: Theme
+                    .of(context)
+                    .colorScheme
+                    .primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _buildDateValue(
+                  label: l10n.from,
+                  value: formatDate(fromDate),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 10,
+                ),
+                child: Icon(
+                  Icons.arrow_forward,
+                  size: 20,
+                ),
+              ),
+              Expanded(
+                child: _buildDateValue(
+                  label: l10n.to,
+                  value: formatDate(toDate),
+                  alignEnd: true,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '${formatDetailedDuration(fromDate, toDate)} • $days days',
+            style: Theme
+                .of(context)
+                .textTheme
+                .bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDateValue({
+    required String label,
+    required String value,
+    bool alignEnd = false,
+  }) {
+    return Column(
+      crossAxisAlignment: alignEnd
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: Theme
+              .of(context)
+              .textTheme
+              .bodySmall,
+        ),
+        const SizedBox(height: 3),
+        Text(
+          value,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildResultRow(String label,
+      String value, {
+        bool highlight = false,
+      }) {
+    return Padding(
+      padding:
+      const EdgeInsets.symmetric(
+        vertical: 6,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontWeight: highlight
+                    ? FontWeight.bold
+                    : FontWeight.normal,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize:
+              highlight ? 19 : 16,
+              fontWeight: FontWeight.bold,
+              color: highlight
+                  ? Theme
+                  .of(context)
+                  .colorScheme
+                  .primary
+                  : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResultCard() {
+    final l10n = AppLocalizations.of(context)!;
+
+    final bool isPartPayment =
+        paymentMethod == 'Part payment - Continue loan';
+
+    final bool isFullSettlement =
+        paymentMethod ==
+            'Full principal payment - Stop interest';
+
+    final DateTime? effectiveFinalDate =
+    isFullSettlement ? paymentDate : endDate;
+
+    String localizedInterestType() {
+      return interestType == 'Simple Interest'
+          ? l10n.simpleInterest
+          : l10n.compoundInterest;
+    }
+
+    String localizedInterestRate() {
+      if (rateType == 'Annual Percentage') {
+        return '${annualRateController.text.trim()} ${l10n.perYear}';
+      }
+
+      return '₹${monthlyRateController.text.trim()} '
+          '${l10n.perHundredPerMonth}';
+    }
+
+    return Card(
+      elevation: 3,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.receipt_long),
+                const SizedBox(width: 8),
+                Text(
+                  l10n.calculationResult,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+
+            const Divider(height: 28),
+
+            Text(
+              l10n.loanDetails,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            _buildPeriodCard(
+              title: isFullSettlement
+                  ? l10n.loanToSettlementPeriod
+                  : l10n.completeLoanPeriod,
+              fromDate: startDate,
+              toDate: effectiveFinalDate,
+              icon: Icons.date_range,
+            ),
+
+            _buildResultRow(
+              l10n.originalPrincipal,
+              formatCurrency(originalPrincipal ?? 0),
+            ),
+
+            _buildResultRow(
+              l10n.interestType,
+              localizedInterestType(),
+            ),
+
+            _buildResultRow(
+              l10n.interestRate,
+              localizedInterestRate(),
+            ),
+
+            if (interestType == 'Compound Interest')
+              _buildResultRow(
+                l10n.compoundEvery,
+                '$compoundPeriodYears '
+                    '${compoundPeriodYears == 1 ? l10n.year : l10n.years}',
+              ),
+
+            if (paymentMethod == 'No payment') ...[
+              const Divider(height: 26),
+
+              Text(
+                l10n.interestCalculation,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              _buildPeriodCard(
+                title: l10n.interestPeriod,
+                fromDate: startDate,
+                toDate: endDate,
+                icon: Icons.trending_up,
+              ),
+
+              _buildResultRow(
+                l10n.totalInterest,
+                formatCurrency(totalInterest ?? 0),
+              ),
+
+              _buildResultRow(
+                l10n.principal,
+                formatCurrency(originalPrincipal ?? 0),
+              ),
+            ],
+
+            if (isPartPayment &&
+                !isFutureValuePartPayment) ...[
+              const Divider(height: 26),
+
+              Text(
+                l10n.beforePartPayment,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              _buildPeriodCard(
+                title: l10n.interestBeforePaymentPeriod,
+                fromDate: startDate,
+                toDate: paymentDate,
+                icon: Icons.history,
+              ),
+
+              _buildResultRow(
+                l10n.interestBeforePayment,
+                formatCurrency(firstPeriodInterest ?? 0),
+              ),
+
+              const Divider(height: 24),
+
+              Text(
+                l10n.partPaymentDetails,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              _buildResultRow(
+                l10n.paymentDate,
+                formatDate(paymentDate),
+              ),
+
+              _buildResultRow(
+                l10n.paymentReceived,
+                formatCurrency(paymentAmount ?? 0),
+              ),
+
+              _buildResultRow(
+                l10n.appliedToInterest,
+                formatCurrency(amountAppliedToInterest ?? 0),
+              ),
+
+              _buildResultRow(
+                l10n.appliedToPrincipal,
+                formatCurrency(amountAppliedToPrincipal ?? 0),
+              ),
+
+              const Divider(height: 24),
+
+              Text(
+                l10n.afterPartPayment,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              _buildPeriodCard(
+                title: l10n.interestAfterPaymentPeriod,
+                fromDate: paymentDate,
+                toDate: endDate,
+                icon: Icons.update,
+              ),
+
+              _buildResultRow(
+                l10n.interestAfterPayment,
+                formatCurrency(secondPeriodInterest ?? 0),
+              ),
+
+              _buildResultRow(
+                l10n.remainingPrincipal,
+                formatCurrency(remainingPrincipal ?? 0),
+              ),
+
+              _buildResultRow(
+                l10n.remainingInterest,
+                formatCurrency(remainingInterest ?? 0),
+              ),
+            ],
+
+            if (isFutureValuePartPayment) ...[
+              const Divider(height: 26),
+
+              Text(
+                l10n.originalLoanCalculation,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              _buildPeriodCard(
+                title: l10n.originalLoanGrowthPeriod,
+                fromDate: startDate,
+                toDate: endDate,
+                icon: Icons.account_balance,
+              ),
+
+              _buildResultRow(
+                l10n.originalLoanInterest,
+                formatCurrency(totalInterest ?? 0),
+              ),
+
+              _buildResultRow(
+                l10n.originalTotalFinalDate,
+                formatCurrency(originalFinalAmount ?? 0),
+              ),
+
+              const Divider(height: 26),
+
+              Text(
+                l10n.partPaymentCredit,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              _buildPeriodCard(
+                title: l10n.paymentInterestCreditPeriod,
+                fromDate: paymentDate,
+                toDate: endDate,
+                icon: Icons.savings,
+              ),
+
+              _buildResultRow(
+                l10n.partPaymentDate,
+                formatDate(paymentDate),
+              ),
+
+              _buildResultRow(
+                l10n.partPaymentAmount,
+                formatCurrency(paymentAmount ?? 0),
+              ),
+
+              _buildResultRow(
+                l10n.interestCreditOnPayment,
+                formatCurrency(paymentInterestCredit ?? 0),
+              ),
+
+              _buildResultRow(
+                l10n.paymentValueFinalDate,
+                formatCurrency(paymentValueOnFinalDate ?? 0),
+              ),
+
+              const SizedBox(height: 10),
+
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .primaryContainer
+                      .withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '${formatCurrency(originalFinalAmount ?? 0)}'
+                      ' − '
+                      '${formatCurrency(paymentValueOnFinalDate ?? 0)}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+
+            if (isFullSettlement) ...[
+              const Divider(height: 26),
+
+              Text(
+                l10n.principalSettlement,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              _buildPeriodCard(
+                title: l10n.interestUntilSettlementPeriod,
+                fromDate: startDate,
+                toDate: paymentDate,
+                icon: Icons.handshake,
+              ),
+
+              _buildResultRow(
+                l10n.settlementDate,
+                formatDate(paymentDate),
+              ),
+
+              _buildResultRow(
+                l10n.interestUntilSettlement,
+                formatCurrency(firstPeriodInterest ?? 0),
+              ),
+
+              _buildResultRow(
+                l10n.principalPaid,
+                formatCurrency(amountAppliedToPrincipal ?? 0),
+              ),
+
+              _buildResultRow(
+                l10n.interestPaid,
+                formatCurrency(amountAppliedToInterest ?? 0),
+              ),
+
+              _buildResultRow(
+                l10n.remainingPrincipal,
+                formatCurrency(remainingPrincipal ?? 0),
+              ),
+
+              _buildResultRow(
+                l10n.remainingInterest,
+                formatCurrency(remainingInterest ?? 0),
+              ),
+            ],
+
+            const Divider(height: 28),
+
+            _buildResultRow(
+              l10n.finalPayableAmount,
+              formatCurrency(totalAmount ?? 0),
+              highlight: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
