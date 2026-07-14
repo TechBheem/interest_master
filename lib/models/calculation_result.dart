@@ -1,3 +1,4 @@
+import 'payment_breakdown.dart';
 class CalculationResult {
   const CalculationResult({
     required this.totalInterest,
@@ -5,8 +6,9 @@ class CalculationResult {
     required this.remainingInterest,
     required this.totalAmount,
     required this.totalDays,
+    this.payments = const [],
   });
-
+  final List<PaymentBreakdown> payments;
   final double totalInterest;
   final double remainingPrincipal;
   final double remainingInterest;

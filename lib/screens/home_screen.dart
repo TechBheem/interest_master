@@ -4,7 +4,7 @@ import '../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../models/part_payment.dart';
 import '../services/interest_calculator.dart';
-
+import '../models/payment_breakdown.dart';
 class ValidatedPartPayment {
   const ValidatedPartPayment({
     required this.date,
@@ -51,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final TextEditingController interestPaidController =
   TextEditingController(text: '0');
+  List<PaymentBreakdown> paymentBreakdowns = [];
 
   String interestType = 'Simple Interest';
 
@@ -274,19 +275,30 @@ class _HomeScreenState extends State<HomeScreen> {
           return;
         }
 
-        final result =
-        InterestCalculator.calculateInterestFirstPayments(
+        final double annualRate =
+        rateType == 'Annual Percentage'
+            ? (double.tryParse(
+          annualRateController.text.trim(),
+        ) ??
+            0)
+            : (double.tryParse(
+          monthlyRateController.text.trim(),
+        ) ??
+            0) *
+            12;
+
+        final result = partPaymentCalculationMethod ==
+            'Calculate payment value - Subtract'
+            ? InterestCalculator.calculatePaymentValueSubtract(
           principal: principal,
-          annualRate: rateType == 'Annual Percentage'
-              ? (double.tryParse(
-            annualRateController.text.trim(),
-          ) ??
-              0)
-              : (double.tryParse(
-            monthlyRateController.text.trim(),
-          ) ??
-              0) *
-              12,
+          annualRate: annualRate,
+          startDate: startDate!,
+          endDate: endDate!,
+          payments: partPayments,
+        )
+            : InterestCalculator.calculateInterestFirstPayments(
+          principal: principal,
+          annualRate: annualRate,
           startDate: startDate!,
           endDate: endDate!,
           payments: partPayments,
@@ -300,6 +312,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
           totalAmount = result.totalAmount;
           totalDays = endDate!.difference(startDate!).inDays;
+
+          paymentBreakdowns = result.payments;
         });
 
         return;
@@ -892,6 +906,7 @@ class _HomeScreenState extends State<HomeScreen> {
     totalDays = null;
     firstPeriodDays = null;
     secondPeriodDays = null;
+    paymentBreakdowns = [];
   }
 
   void showMessage(String message,) {
@@ -1205,24 +1220,31 @@ class _HomeScreenState extends State<HomeScreen> {
 
               _buildDateSection(),
 
-              if (paymentMethod !=
-                  'No payment') ...[
+              if (paymentMethod != 'No payment') ...[
                 const SizedBox(height: 16),
-                _buildPaymentSection(),
+
+                if (paymentMethod ==
+                    'Full principal payment - Stop interest')
+                  _buildPaymentSection()
+                else
+                  _buildPartPaymentCalculationSelector(),
               ],
 
               const SizedBox(height: 24),
 
               const SizedBox(height: 20),
 
-              ElevatedButton.icon(
-                onPressed: addPartPayment,
-                icon: const Icon(Icons.add),
-                label: const Text("Add Part Payment"),
-              ),
-              const SizedBox(height: 16),
+              if (paymentMethod == 'Part payment - Continue loan') ...[
+                ElevatedButton.icon(
+                  onPressed: addPartPayment,
+                  icon: const Icon(Icons.add),
+                  label: const Text("Add Part Payment"),
+                  ),
 
-              ListView.builder(
+                const SizedBox(height: 16),
+
+
+                ListView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: partPayments.length,
@@ -1304,6 +1326,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 },
               ),
+              ],
 
               FilledButton.icon(
                 onPressed: () {
@@ -1639,6 +1662,74 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildPartPaymentCalculationSelector() {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Card(
+      elevation: 0,
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.partPaymentCalculation,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 14),
+
+            DropdownButtonFormField<String>(
+              initialValue: partPaymentCalculationMethod,
+              decoration: InputDecoration(
+                labelText: l10n.partPaymentCalculation,
+                prefixIcon: const Icon(
+                  Icons.calculate_outlined,
+                ),
+                border: const OutlineInputBorder(),
+              ),
+              items: [
+                DropdownMenuItem(
+                  value: 'Interest first - Reduce principal',
+                  child: Text(
+                    l10n.interestFirstReducePrincipal,
+                  ),
+                ),
+                DropdownMenuItem(
+                  value: 'Calculate payment value - Subtract',
+                  child: Text(
+                    l10n.paymentWithInterestSubtract,
+                  ),
+                ),
+              ],
+              onChanged: (String? value) {
+                if (value == null) return;
+
+                setState(() {
+                  partPaymentCalculationMethod = value;
+                  clearResult();
+                });
+              },
+            ),
+
+            const SizedBox(height: 10),
+
+            Text(
+              partPaymentCalculationMethod ==
+                  'Calculate payment value - Subtract'
+                  ? l10n.paymentSubtractDescription
+                  : l10n.interestFirstDescription,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
   Widget _buildPaymentSection() {
     final l10n = AppLocalizations.of(context)!;
 
@@ -1968,7 +2059,83 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+  Widget _buildPaymentBreakdownList() {
+    if (paymentBreakdowns.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(height: 26),
+
+        Text(
+          'Payment History',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        ...paymentBreakdowns.asMap().entries.map((entry) {
+          final int index = entry.key;
+          final PaymentBreakdown payment = entry.value;
+
+          return Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Payment ${index + 1}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  _buildResultRow(
+                    'Payment Date',
+                    formatDate(payment.paymentDate),
+                  ),
+
+                  _buildResultRow(
+                    'Payment Amount',
+                    formatCurrency(payment.paymentAmount),
+                  ),
+
+                  _buildResultRow(
+                    'Applied to Interest',
+                    formatCurrency(payment.interestPaid),
+                  ),
+
+                  _buildResultRow(
+                    'Applied to Principal',
+                    formatCurrency(payment.principalPaid),
+                  ),
+
+                  _buildResultRow(
+                    'Remaining Principal',
+                    formatCurrency(payment.remainingPrincipal),
+                  ),
+
+                  _buildResultRow(
+                    'Remaining Interest',
+                    formatCurrency(payment.remainingInterest),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
   Widget _buildResultCard() {
     final l10n = AppLocalizations.of(context)!;
 
@@ -2054,6 +2221,16 @@ class _HomeScreenState extends State<HomeScreen> {
               l10n.interestRate,
               localizedInterestRate(),
             ),
+            if (isPartPayment || isFullSettlement)
+              _buildResultRow(
+                isFullSettlement
+                    ? 'Interest on Original Principal'
+                    : partPaymentCalculationMethod ==
+                    'Calculate payment value - Subtract'
+                    ? 'Original Loan Interest'
+                    : 'Total Calculated Interest',
+                formatCurrency(totalInterest ?? 0),
+              ),
 
             if (interestType == 'Compound Interest')
               _buildResultRow(
@@ -2094,7 +2271,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
 
             if (isPartPayment &&
-                !isFutureValuePartPayment) ...[
+                !isFutureValuePartPayment &&
+                paymentBreakdowns.isEmpty) ...[
               const Divider(height: 26),
 
               Text(
@@ -2118,7 +2296,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 l10n.interestBeforePayment,
                 formatCurrency(firstPeriodInterest ?? 0),
               ),
-
               const Divider(height: 24),
 
               Text(
@@ -2186,99 +2363,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
 
-            if (isFutureValuePartPayment) ...[
-              const Divider(height: 26),
-
-              Text(
-                l10n.originalLoanCalculation,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              _buildPeriodCard(
-                title: l10n.originalLoanGrowthPeriod,
-                fromDate: startDate,
-                toDate: endDate,
-                icon: Icons.account_balance,
-              ),
-
-              _buildResultRow(
-                l10n.originalLoanInterest,
-                formatCurrency(totalInterest ?? 0),
-              ),
-
-              _buildResultRow(
-                l10n.originalTotalFinalDate,
-                formatCurrency(originalFinalAmount ?? 0),
-              ),
-
-              const Divider(height: 26),
-
-              Text(
-                l10n.partPaymentCredit,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              _buildPeriodCard(
-                title: l10n.paymentInterestCreditPeriod,
-                fromDate: paymentDate,
-                toDate: endDate,
-                icon: Icons.savings,
-              ),
-
-              _buildResultRow(
-                l10n.partPaymentDate,
-                formatDate(paymentDate),
-              ),
-
-              _buildResultRow(
-                l10n.partPaymentAmount,
-                formatCurrency(paymentAmount ?? 0),
-              ),
-
-              _buildResultRow(
-                l10n.interestCreditOnPayment,
-                formatCurrency(paymentInterestCredit ?? 0),
-              ),
-
-              _buildResultRow(
-                l10n.paymentValueFinalDate,
-                formatCurrency(paymentValueOnFinalDate ?? 0),
-              ),
-
-              const SizedBox(height: 10),
-
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primaryContainer
-                      .withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  '${formatCurrency(originalFinalAmount ?? 0)}'
-                      ' − '
-                      '${formatCurrency(paymentValueOnFinalDate ?? 0)}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-
             if (isFullSettlement) ...[
               const Divider(height: 26),
 
@@ -2329,6 +2413,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 formatCurrency(remainingInterest ?? 0),
               ),
             ],
+
+            const Divider(height: 28),
+
+            if (paymentBreakdowns.isNotEmpty)
+              _buildPaymentBreakdownList(),
 
             const Divider(height: 28),
 
