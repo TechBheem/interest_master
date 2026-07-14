@@ -222,10 +222,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get paymentReceived => 'అందుకున్న చెల్లింపు';
 
   @override
-  String get appliedToInterest => 'వడ్డీకి వినియోగించిన మొత్తం';
+  String get appliedToInterest => 'వడ్డీకి వర్తింపజేయబడింది';
 
   @override
-  String get appliedToPrincipal => 'అసలుకు వినియోగించిన మొత్తం';
+  String get appliedToPrincipal => 'అసలుకు వర్తింపజేయబడింది';
 
   @override
   String get afterPartPayment => 'పాక్షిక చెల్లింపుకు తరువాత';
@@ -303,8 +303,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'దయచేసి చివరి లెక్కింపు తేదీని ఎంచుకోండి.';
 
   @override
-  String get finalDateAfterStartDate =>
-      'చివరి తేదీ ప్రారంభ తేదీ తరువాత ఉండాలి.';
+  String get finalDateAfterStartDate => 'తుది తేదీ ప్రారంభ తేదీ తర్వాత ఉండాలి.';
 
   @override
   String get pleaseSelectPartPaymentDate =>
@@ -363,4 +362,138 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get disclaimer =>
       'గమనిక: ఫలితాలు ఎంచుకున్న లెక్కింపు విధానం ఆధారంగా అంచనాలు మాత్రమే. దయచేసి మీ రుణ ఒప్పందంతో మొత్తాలను ధృవీకరించండి.';
+
+  @override
+  String get deletePartPaymentTitle => 'పార్ట్ పేమెంట్‌ను తొలగించాలా?';
+
+  @override
+  String get clearCalculatorTitle => 'కాలిక్యులేటర్‌ను క్లియర్ చేయాలా?';
+
+  @override
+  String get deletePartPaymentMessage => 'ఈ చెల్లింపు తొలగించబడుతుంది.';
+
+  @override
+  String get cancel => 'రద్దు';
+
+  @override
+  String get delete => 'తొలగించు';
+
+  @override
+  String get amount => 'మొత్తం';
+
+  @override
+  String paymentNumber(Object number) {
+    return 'చెల్లింపు #$number';
+  }
+
+  @override
+  String get addAtLeastOnePartPayment =>
+      'దయచేసి కనీసం ఒక పార్ట్ పేమెంట్‌ను జోడించండి.';
+
+  @override
+  String get selectDateForEveryPartPayment =>
+      'దయచేసి ప్రతి పార్ట్ పేమెంట్‌కు ఒక తేదీని ఎంచుకోండి.';
+
+  @override
+  String get partPaymentAmountGreaterThanZero =>
+      'పార్ట్ పేమెంట్ మొత్తం సున్నా కంటే ఎక్కువగా ఉండాలి.';
+
+  @override
+  String get validAmountForEveryPartPayment =>
+      'దయచేసి ప్రతి పార్ట్ పేమెంట్‌కు చెల్లుబాటు అయ్యే మొత్తాన్ని నమోదు చేయండి.';
+
+  @override
+  String get duplicatePartPaymentDate =>
+      'రెండు పార్ట్ పేమెంట్లకు ఒకే తేదీ ఉండకూడదు.';
+
+  @override
+  String get selectLoanStartDate => 'దయచేసి రుణ ప్రారంభ తేదీని ఎంచుకోండి.';
+
+  @override
+  String get finalSummary => 'తుది సారాంశం';
+
+  @override
+  String get finalPayable => 'చివరి చెల్లించవలసిన మొత్తం';
+
+  @override
+  String get paymentHistory => 'చెల్లింపు చరిత్ర';
+
+  @override
+  String get summary => 'సారాంశం';
+
+  @override
+  String get totalCalculatedInterest => 'మొత్తం లెక్కించిన వడ్డీ';
+
+  @override
+  String get paymentAmount => 'చెల్లింపు మొత్తం';
+
+  @override
+  String get payment => 'చెల్లింపు';
+
+  @override
+  String get invalidDuration => 'చెల్లని వ్యవధి';
+
+  @override
+  String get addPartPayment => 'పార్ట్ పేమెంట్ జోడించండి';
+
+  @override
+  String get selectLoanStartDateFirst =>
+      'దయచేసి ముందుగా రుణ ప్రారంభ తేదీని ఎంచుకోండి.';
+
+  @override
+  String get selectValidFinalCalculationDate =>
+      'దయచేసి చెల్లుబాటు అయ్యే తుది లెక్కింపు తేదీని ఎంచుకోండి.';
+
+  @override
+  String get enterValidPrincipalAmount =>
+      'దయచేసి చెల్లుబాటు అయ్యే అసలు మొత్తాన్ని నమోదు చేయండి.';
+
+  @override
+  String get selectFinalCalculationDate =>
+      'దయచేసి తుది లెక్కింపు తేదీని ఎంచుకోండి.';
+
+  @override
+  String get selectPartPaymentDate => 'దయచేసి పార్ట్ పేమెంట్ తేదీని ఎంచుకోండి.';
+
+  @override
+  String get enterValidPartPaymentAmount =>
+      'దయచేసి చెల్లుబాటు అయ్యే పార్ట్ పేమెంట్ మొత్తాన్ని నమోదు చేయండి.';
+
+  @override
+  String get partPaymentAfterLoanStartDate =>
+      'పార్ట్ పేమెంట్ తేదీ రుణ ప్రారంభ తేదీ తర్వాత ఉండాలి.';
+
+  @override
+  String get partPaymentBeforeFinalDate =>
+      'పార్ట్ పేమెంట్ తేదీ తుది తేదీ తర్వాత ఉండకూడదు.';
+
+  @override
+  String get finalDateAfterLoanStartDate =>
+      'తుది తేదీ రుణ ప్రారంభ తేదీ తర్వాత ఉండాలి.';
+
+  @override
+  String get paymentDateBeforeFinalDate =>
+      'చెల్లింపు తేదీ తుది తేదీ తర్వాత ఉండకూడదు.';
+
+  @override
+  String get selectPrincipalPaymentDate =>
+      'దయచేసి అసలు మొత్తం చెల్లింపు తేదీని ఎంచుకోండి.';
+
+  @override
+  String get principalPaymentAfterLoanStartDate =>
+      'అసలు మొత్తం చెల్లింపు తేదీ రుణ ప్రారంభ తేదీ తర్వాత ఉండాలి.';
+
+  @override
+  String get partPaymentBeforeFinalCalculationDate =>
+      'పార్ట్ పేమెంట్ తేదీ తుది లెక్కింపు తేదీ తర్వాత ఉండకూడదు.';
+
+  @override
+  String get deletePayment => 'చెల్లింపును తొలగించు';
+
+  @override
+  String get clearCalculationTitle => 'లెక్కింపును క్లియర్ చేయాలా?';
+
+  @override
+  String get clearCalculationMessage =>
+      'నమోదు చేసిన మొత్తం డేటా మరియు లెక్కింపు ఫలితాలు తొలగించబడతాయి.';
 }

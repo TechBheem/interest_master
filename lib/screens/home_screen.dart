@@ -142,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> selectEndDate() async {
     if (startDate == null) {
       showMessage(
-        'Please select the loan start date first.',
+        AppLocalizations.of(context)!.selectLoanStartDateFirst,
       );
 
       return;
@@ -181,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> selectPaymentDate() async {
     if (startDate == null) {
       showMessage(
-        'Please select the loan start date first.',
+        AppLocalizations.of(context)!.selectLoanStartDateFirst,
       );
 
       return;
@@ -196,7 +196,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (lastDate.isBefore(startDate!)) {
       showMessage(
-        'Please select a valid final calculation date.',
+        AppLocalizations.of(context)!.selectValidFinalCalculationDate,
       );
 
       return;
@@ -242,14 +242,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (principal == null || principal <= 0) {
       showMessage(
-        'Please enter a valid principal amount.',
+        AppLocalizations.of(context)!.enterValidPrincipalAmount,
       );
       return;
     }
 
     if (startDate == null) {
       showMessage(
-        'Please select the loan start date.',
+        AppLocalizations.of(context)!.selectLoanStartDate,
       );
       return;
     }
@@ -262,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (paymentMethod == 'Part payment - Continue loan') {
       if (partPayments.isEmpty) {
         showMessage(
-          'Please add at least one part payment.',
+          AppLocalizations.of(context)!.addAtLeastOnePartPayment,
         );
         return;
       }
@@ -272,7 +272,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (partPayments.isNotEmpty) {
         if (endDate == null) {
           showMessage(
-            'Please select the final calculation date.',
+            AppLocalizations.of(context)!.selectFinalCalculationDate,
           );
           return;
         }
@@ -335,7 +335,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void calculateWithoutPayment(double principal) {
     if (endDate == null) {
       showMessage(
-        'Please select the final calculation date.',
+        AppLocalizations.of(context)!.selectFinalCalculationDate,
       );
       return;
     }
@@ -345,7 +345,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (days <= 0) {
       showMessage(
-        'Final date must be after the start date.',
+        AppLocalizations.of(context)!.finalDateAfterStartDate,
       );
       return;
     }
@@ -381,15 +381,14 @@ class _HomeScreenState extends State<HomeScreen> {
   void calculatePartPayment(double principal,) {
     if (endDate == null) {
       showMessage(
-        'Please select the final calculation date.',
+        AppLocalizations.of(context)!.selectFinalCalculationDate,
       );
-
       return;
     }
 
     if (paymentDate == null) {
       showMessage(
-        'Please select the part-payment date.',
+        AppLocalizations.of(context)!.selectPartPaymentDate,
       );
 
       return;
@@ -403,7 +402,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (paidAmount == null ||
         paidAmount <= 0) {
       showMessage(
-        'Please enter a valid part-payment amount.',
+        AppLocalizations.of(context)!.enterValidPartPaymentAmount,
       );
 
       return;
@@ -411,7 +410,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (!paymentDate!.isAfter(startDate!)) {
       showMessage(
-        'Part-payment date must be after the loan start date.',
+        AppLocalizations.of(context)!.partPaymentAfterLoanStartDate,
       );
 
       return;
@@ -419,7 +418,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (paymentDate!.isAfter(endDate!)) {
       showMessage(
-        'Part-payment date cannot be after the final date.',
+        AppLocalizations.of(context)!.partPaymentBeforeFinalDate,
       );
 
       return;
@@ -553,7 +552,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (fullLoanDays <= 0) {
       showMessage(
-        'Final date must be after the loan start date.',
+        AppLocalizations.of(context)!.finalDateAfterLoanStartDate,
       );
 
       return;
@@ -561,7 +560,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (paymentGrowthDays < 0) {
       showMessage(
-        'Payment date cannot be after the final date.',
+        AppLocalizations.of(context)!.paymentDateBeforeFinalDate,
       );
 
       return;
@@ -635,7 +634,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void calculateFullPrincipalSettlement(double principal,) {
     if (paymentDate == null) {
       showMessage(
-        'Please select the principal payment date.',
+        AppLocalizations.of(context)!.selectPrincipalPaymentDate,
       );
 
       return;
@@ -643,7 +642,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (!paymentDate!.isAfter(startDate!)) {
       showMessage(
-        'Principal payment date must be after the loan start date.',
+          AppLocalizations.of(context)!.principalPaymentAfterLoanStartDate,
       );
 
       return;
@@ -657,7 +656,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (enteredInterestPaid < 0) {
       showMessage(
-        'Interest paid cannot be negative.',
+        AppLocalizations.of(context)!.interestPaidCannotBeNegative,
       );
 
       return;
@@ -938,10 +937,13 @@ class _HomeScreenState extends State<HomeScreen> {
     return '$day-$month-${date.year}';
   }
 
-  String formatDetailedDuration(DateTime from,
-      DateTime to,) {
+  String formatDetailedDuration(
+      DateTime from,
+      DateTime to,
+      AppLocalizations l10n,
+      ) {
     if (to.isBefore(from)) {
-      return 'Invalid duration';
+      return l10n.invalidDuration;
     }
 
     int years = to.year - from.year;
@@ -966,19 +968,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (years > 0) {
       parts.add(
-        '$years ${years == 1 ? 'year' : 'years'}',
+          '$years ${l10n.years}',
       );
     }
 
     if (months > 0) {
       parts.add(
-        '$months ${months == 1 ? 'month' : 'months'}',
+          '$months ${l10n.months}',
       );
     }
 
     if (days > 0 || parts.isEmpty) {
       parts.add(
-        '$days ${days == 1 ? 'day' : 'days'}',
+          '$days ${l10n.days}',
       );
     }
 
@@ -1031,7 +1033,9 @@ class _HomeScreenState extends State<HomeScreen> {
       );
 
       if (payment.date == null) {
-        showMessage('Please select a date for every part payment.');
+        showMessage(
+          AppLocalizations.of(context)!.selectDateForEveryPartPayment,
+        );
         return false;
       }
 
@@ -1042,20 +1046,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
       if (!usedDates.add(dateKey)) {
         showMessage(
-          'Two part payments cannot have the same date.',
+          AppLocalizations.of(context)!.duplicatePartPaymentDate,
         );
         return false;
       }
       if (amount == null || !amount.isFinite) {
         showMessage(
-          'Please enter a valid amount for every part payment.',
+          AppLocalizations.of(context)!.validAmountForEveryPartPayment,
         );
         return false;
       }
 
       if (amount <= 0) {
         showMessage(
-          'Part-payment amount must be greater than zero.',
+          AppLocalizations.of(context)!.partPaymentAmountGreaterThanZero,
         );
         return false;
       }
@@ -1063,14 +1067,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
       if (!payment.date!.isAfter(startDate!)) {
         showMessage(
-          'Part-payment date must be after the loan start date.',
+          AppLocalizations.of(context)!.partPaymentAfterLoanStartDate,
         );
         return false;
       }
 
       if (payment.date!.isAfter(endDate!)) {
         showMessage(
-          'Part-payment date cannot be after the final calculation date.',
+          AppLocalizations.of(context)!.partPaymentBeforeFinalCalculationDate,
         );
         return false;
       }
@@ -1265,8 +1269,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ElevatedButton.icon(
                   onPressed: addPartPayment,
                   icon: const Icon(Icons.add),
-                  label: const Text("Add Part Payment"),
+                  label: Text(
+                    AppLocalizations.of(context)!.addPartPayment,
                   ),
+                ),
 
                 const SizedBox(height: 16),
 
@@ -1297,7 +1303,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
-                                  'Payment #${index + 1}',
+                                  AppLocalizations.of(context)!.paymentNumber(index + 1),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -1307,8 +1313,44 @@ class _HomeScreenState extends State<HomeScreen> {
                               const Spacer(),
 
                               IconButton(
-                                tooltip: 'Delete payment',
-                                onPressed: () {
+                                  tooltip: AppLocalizations.of(context)!.deletePayment,
+                                onPressed: () async {
+                                  final bool? shouldDelete = await showDialog<bool>(
+                                    context: context,
+                                    builder: (context) {
+                                      return AlertDialog(
+                                        title: Text(
+                                          AppLocalizations.of(context)!.deletePartPaymentTitle,
+                                        ),
+                                        content: Text(
+                                          AppLocalizations.of(context)!.deletePartPaymentMessage,
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () {
+                                              Navigator.pop(context, false);
+                                            },
+                                            child: Text(
+                                              AppLocalizations.of(context)!.cancel,
+                                            ),
+                                          ),
+                                          FilledButton(
+                                            onPressed: () {
+                                              Navigator.pop(context, true);
+                                            },
+                                            child: Text(
+                                              AppLocalizations.of(context)!.delete,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  );
+
+                                  if (shouldDelete != true) {
+                                    return;
+                                  }
+
                                   setState(() {
                                     partPayments[index].dispose();
                                     partPayments.removeAt(index);
@@ -1357,7 +1399,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                   label: Text(
                                     partPayments[index].date == null
-                                        ? 'Choose Date'
+                                        ? AppLocalizations.of(context)!.chooseDate
                                         : formatDate(
                                       partPayments[index].date,
                                     ),
@@ -1378,8 +1420,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   onChanged: (_) {
                                     setState(clearResult);
                                   },
-                                  decoration: const InputDecoration(
-                                    labelText: 'Amount',
+                                  decoration: InputDecoration(
+                                    labelText: AppLocalizations.of(context)!.amount,
                                     prefixIcon:
                                     Icon(Icons.currency_rupee),
                                     border: OutlineInputBorder(),
@@ -1423,7 +1465,43 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 10),
 
               OutlinedButton.icon(
-                onPressed: clearCalculator,
+                onPressed: () async {
+                  final bool? shouldClear = await showDialog<bool>(
+                    context: context,
+                    builder: (BuildContext dialogContext) {
+                      return AlertDialog(
+                        title: Text(
+                          AppLocalizations.of(context)!.clearCalculatorTitle,
+                        ),
+                        content: Text(
+                          AppLocalizations.of(context)!.clearCalculationMessage,
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(dialogContext).pop(false);
+                            },
+                            child: Text(
+                              AppLocalizations.of(context)!.cancel,
+                            ),
+                          ),
+                          FilledButton(
+                            onPressed: () {
+                              Navigator.of(dialogContext).pop(true);
+                            },
+                            child: Text(
+                              AppLocalizations.of(context)!.clear,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+
+                  if (shouldClear == true) {
+                    clearCalculator();
+                  }
+                },
                 icon: const Icon(
                   Icons.refresh,
                 ),
@@ -2056,7 +2134,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            '${formatDetailedDuration(fromDate, toDate)} • $days days',
+            '${formatDetailedDuration(
+              fromDate,
+              toDate,
+              AppLocalizations.of(context)!,
+            )} • $days ${AppLocalizations.of(context)!.days}',
             style: Theme
                 .of(context)
                 .textTheme
@@ -2145,7 +2227,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const Divider(height: 26),
 
         Text(
-          'Payment History',
+          AppLocalizations.of(context)!.paymentHistory,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -2165,7 +2247,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Payment ${index + 1}',
+                    '${AppLocalizations.of(context)!.payment} ${index + 1}',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -2175,32 +2257,32 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 10),
 
                   _buildResultRow(
-                    'Payment Date',
+                    AppLocalizations.of(context)!.paymentDate,
                     formatDate(payment.paymentDate),
                   ),
 
                   _buildResultRow(
-                    'Payment Amount',
+                    AppLocalizations.of(context)!.paymentAmount,
                     formatCurrency(payment.paymentAmount),
                   ),
 
                   _buildResultRow(
-                    'Applied to Interest',
+                    AppLocalizations.of(context)!.appliedToInterest,
                     formatCurrency(payment.interestPaid),
                   ),
 
                   _buildResultRow(
-                    'Applied to Principal',
+                    AppLocalizations.of(context)!.appliedToPrincipal,
                     formatCurrency(payment.principalPaid),
                   ),
 
                   _buildResultRow(
-                    'Remaining Principal',
+                    AppLocalizations.of(context)!.remainingPrincipal,
                     formatCurrency(payment.remainingPrincipal),
                   ),
 
                   _buildResultRow(
-                    'Remaining Interest',
+                    AppLocalizations.of(context)!.remainingInterest,
                     formatCurrency(payment.remainingInterest),
                   ),
                 ],
@@ -2276,7 +2358,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const Divider(height: 28),
 
             Text(
-              'Summary',
+              AppLocalizations.of(context)!.summary,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -2285,17 +2367,17 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 12),
 
             _buildResultRow(
-              'Principal',
+              AppLocalizations.of(context)!.principal,
               formatCurrency(originalPrincipal ?? 0),
             ),
 
             _buildResultRow(
-              'Total Interest',
+              AppLocalizations.of(context)!.totalInterest,
               formatCurrency(totalInterest ?? 0),
             ),
 
             _buildResultRow(
-              'Final Payable',
+              AppLocalizations.of(context)!.finalPayable,
               formatCurrency(totalAmount ?? 0),
               highlight: true,
             ),
@@ -2329,8 +2411,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ? 'Interest on Original Principal'
                     : partPaymentCalculationMethod ==
                     'Calculate payment value - Subtract'
-                    ? 'Original Loan Interest'
-                    : 'Total Calculated Interest',
+                    ? AppLocalizations.of(context)!.originalLoanInterest
+                    : AppLocalizations.of(context)!.totalCalculatedInterest,
                 formatCurrency(totalInterest ?? 0),
               ),
 
@@ -2524,7 +2606,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const Divider(height: 30),
 
             Text(
-              'Final Summary',
+              AppLocalizations.of(context)!.finalSummary,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -2533,12 +2615,12 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 14),
 
             _buildResultRow(
-              'Original Principal',
+              AppLocalizations.of(context)!.originalPrincipal,
               formatCurrency(originalPrincipal ?? 0),
             ),
 
             _buildResultRow(
-              'Total Interest',
+              AppLocalizations.of(context)!.totalInterest,
               formatCurrency(totalInterest ?? 0),
             ),
 

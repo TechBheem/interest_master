@@ -356,4 +356,135 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get disclaimer =>
       'अस्वीकरण: परिणाम चुनी गई गणना विधि पर आधारित अनुमान हैं। कृपया अपनी ऋण शर्तों के अनुसार राशि की पुष्टि करें।';
+
+  @override
+  String get deletePartPaymentTitle => 'क्या पार्ट पेमेंट हटाना चाहते हैं?';
+
+  @override
+  String get clearCalculatorTitle => 'क्या कैलकुलेटर साफ़ करना चाहते हैं?';
+
+  @override
+  String get deletePartPaymentMessage => 'यह पार्ट पेमेंट हटा दी जाएगी।';
+
+  @override
+  String get cancel => 'रद्द करें';
+
+  @override
+  String get delete => 'हटाएँ';
+
+  @override
+  String get amount => 'राशि';
+
+  @override
+  String paymentNumber(Object number) {
+    return 'भुगतान #$number';
+  }
+
+  @override
+  String get addAtLeastOnePartPayment =>
+      'कृपया कम से कम एक पार्ट पेमेंट जोड़ें।';
+
+  @override
+  String get selectDateForEveryPartPayment =>
+      'कृपया प्रत्येक पार्ट पेमेंट के लिए एक तारीख चुनें।';
+
+  @override
+  String get partPaymentAmountGreaterThanZero =>
+      'पार्ट पेमेंट की राशि शून्य से अधिक होनी चाहिए।';
+
+  @override
+  String get validAmountForEveryPartPayment =>
+      'कृपया प्रत्येक पार्ट पेमेंट के लिए एक वैध राशि दर्ज करें।';
+
+  @override
+  String get duplicatePartPaymentDate =>
+      'दो पार्ट पेमेंट की तारीख एक जैसी नहीं हो सकती।';
+
+  @override
+  String get selectLoanStartDate => 'कृपया ऋण की प्रारंभ तिथि चुनें।';
+
+  @override
+  String get finalSummary => 'अंतिम सारांश';
+
+  @override
+  String get finalPayable => 'अंतिम देय राशि';
+
+  @override
+  String get paymentHistory => 'भुगतान इतिहास';
+
+  @override
+  String get summary => 'सारांश';
+
+  @override
+  String get totalCalculatedInterest => 'कुल गणना किया गया ब्याज';
+
+  @override
+  String get paymentAmount => 'भुगतान राशि';
+
+  @override
+  String get payment => 'भुगतान';
+
+  @override
+  String get invalidDuration => 'अमान्य अवधि';
+
+  @override
+  String get addPartPayment => 'पार्ट पेमेंट जोड़ें';
+
+  @override
+  String get selectLoanStartDateFirst => 'कृपया पहले ऋण की प्रारंभ तिथि चुनें।';
+
+  @override
+  String get selectValidFinalCalculationDate =>
+      'कृपया एक मान्य अंतिम गणना तिथि चुनें।';
+
+  @override
+  String get enterValidPrincipalAmount =>
+      'कृपया एक मान्य मूलधन राशि दर्ज करें।';
+
+  @override
+  String get selectFinalCalculationDate => 'कृपया अंतिम गणना तिथि चुनें।';
+
+  @override
+  String get selectPartPaymentDate => 'कृपया पार्ट पेमेंट की तारीख चुनें।';
+
+  @override
+  String get enterValidPartPaymentAmount =>
+      'कृपया एक मान्य पार्ट पेमेंट राशि दर्ज करें।';
+
+  @override
+  String get partPaymentAfterLoanStartDate =>
+      'पार्ट पेमेंट की तारीख ऋण की प्रारंभ तिथि के बाद होनी चाहिए।';
+
+  @override
+  String get partPaymentBeforeFinalDate =>
+      'पार्ट पेमेंट की तारीख अंतिम तिथि के बाद नहीं हो सकती।';
+
+  @override
+  String get finalDateAfterLoanStartDate =>
+      'अंतिम तिथि ऋण की प्रारंभ तिथि के बाद होनी चाहिए।';
+
+  @override
+  String get paymentDateBeforeFinalDate =>
+      'भुगतान की तारीख अंतिम तिथि के बाद नहीं हो सकती।';
+
+  @override
+  String get selectPrincipalPaymentDate => 'कृपया मूलधन भुगतान की तारीख चुनें।';
+
+  @override
+  String get principalPaymentAfterLoanStartDate =>
+      'मूलधन भुगतान की तारीख ऋण की प्रारंभ तिथि के बाद होनी चाहिए।';
+
+  @override
+  String get partPaymentBeforeFinalCalculationDate =>
+      'पार्ट पेमेंट की तारीख अंतिम गणना तिथि के बाद नहीं हो सकती।';
+
+  @override
+  String get deletePayment => 'भुगतान हटाएँ';
+
+  @override
+  String get clearCalculationTitle => 'गणना साफ़ करें?';
+
+  @override
+  String get clearCalculationMessage =>
+      'दर्ज किया गया सारा डेटा और गणना परिणाम हटा दिए जाएँगे।';
 }

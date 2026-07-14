@@ -771,6 +771,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Disclaimer: Results are estimates based on the selected calculation method. Please verify amounts against your loan agreement.'**
   String get disclaimer;
+
+  /// No description provided for @deletePartPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Part Payment?'**
+  String get deletePartPaymentTitle;
+
+  /// No description provided for @clearCalculatorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Calculator?'**
+  String get clearCalculatorTitle;
+
+  /// No description provided for @deletePartPaymentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment will be removed.'**
+  String get deletePartPaymentMessage;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amount;
+
+  /// No description provided for @paymentNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment #{number}'**
+  String paymentNumber(Object number);
+
+  /// No description provided for @addAtLeastOnePartPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add at least one part payment.'**
+  String get addAtLeastOnePartPayment;
+
+  /// No description provided for @selectDateForEveryPartPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a date for every part payment.'**
+  String get selectDateForEveryPartPayment;
+
+  /// No description provided for @partPaymentAmountGreaterThanZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Part-payment amount must be greater than zero.'**
+  String get partPaymentAmountGreaterThanZero;
+
+  /// No description provided for @validAmountForEveryPartPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid amount for every part payment.'**
+  String get validAmountForEveryPartPayment;
+
+  /// No description provided for @duplicatePartPaymentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Two part payments cannot have the same date.'**
+  String get duplicatePartPaymentDate;
+
+  /// No description provided for @selectLoanStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select the loan start date.'**
+  String get selectLoanStartDate;
+
+  /// No description provided for @finalSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Final Summary'**
+  String get finalSummary;
+
+  /// No description provided for @finalPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Final Payable'**
+  String get finalPayable;
+
+  /// No description provided for @paymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment History'**
+  String get paymentHistory;
+
+  /// No description provided for @summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get summary;
+
+  /// No description provided for @totalCalculatedInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Calculated Interest'**
+  String get totalCalculatedInterest;
+
+  /// No description provided for @paymentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Amount'**
+  String get paymentAmount;
+
+  /// No description provided for @payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get payment;
+
+  /// No description provided for @invalidDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid duration'**
+  String get invalidDuration;
+
+  /// No description provided for @addPartPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Part Payment'**
+  String get addPartPayment;
+
+  /// No description provided for @selectLoanStartDateFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select the loan start date first.'**
+  String get selectLoanStartDateFirst;
+
+  /// No description provided for @selectValidFinalCalculationDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a valid final calculation date.'**
+  String get selectValidFinalCalculationDate;
+
+  /// No description provided for @enterValidPrincipalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid principal amount.'**
+  String get enterValidPrincipalAmount;
+
+  /// No description provided for @selectFinalCalculationDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select the final calculation date.'**
+  String get selectFinalCalculationDate;
+
+  /// No description provided for @selectPartPaymentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select the part-payment date.'**
+  String get selectPartPaymentDate;
+
+  /// No description provided for @enterValidPartPaymentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid part-payment amount.'**
+  String get enterValidPartPaymentAmount;
+
+  /// No description provided for @partPaymentAfterLoanStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Part-payment date must be after the loan start date.'**
+  String get partPaymentAfterLoanStartDate;
+
+  /// No description provided for @partPaymentBeforeFinalDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Part-payment date cannot be after the final date.'**
+  String get partPaymentBeforeFinalDate;
+
+  /// No description provided for @finalDateAfterLoanStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Final date must be after the loan start date.'**
+  String get finalDateAfterLoanStartDate;
+
+  /// No description provided for @paymentDateBeforeFinalDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment date cannot be after the final date.'**
+  String get paymentDateBeforeFinalDate;
+
+  /// No description provided for @selectPrincipalPaymentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select the principal payment date.'**
+  String get selectPrincipalPaymentDate;
+
+  /// No description provided for @principalPaymentAfterLoanStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Principal payment date must be after the loan start date.'**
+  String get principalPaymentAfterLoanStartDate;
+
+  /// No description provided for @partPaymentBeforeFinalCalculationDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Part-payment date cannot be after the final calculation date.'**
+  String get partPaymentBeforeFinalCalculationDate;
+
+  /// No description provided for @deletePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete payment'**
+  String get deletePayment;
+
+  /// No description provided for @clearCalculationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Calculation?'**
+  String get clearCalculationTitle;
+
+  /// No description provided for @clearCalculationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All entered data and calculation results will be removed.'**
+  String get clearCalculationMessage;
 }
 
 class _AppLocalizationsDelegate

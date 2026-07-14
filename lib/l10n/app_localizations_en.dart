@@ -361,4 +361,138 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get disclaimer =>
       'Disclaimer: Results are estimates based on the selected calculation method. Please verify amounts against your loan agreement.';
+
+  @override
+  String get deletePartPaymentTitle => 'Delete Part Payment?';
+
+  @override
+  String get clearCalculatorTitle => 'Clear Calculator?';
+
+  @override
+  String get deletePartPaymentMessage => 'This payment will be removed.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String paymentNumber(Object number) {
+    return 'Payment #$number';
+  }
+
+  @override
+  String get addAtLeastOnePartPayment =>
+      'Please add at least one part payment.';
+
+  @override
+  String get selectDateForEveryPartPayment =>
+      'Please select a date for every part payment.';
+
+  @override
+  String get partPaymentAmountGreaterThanZero =>
+      'Part-payment amount must be greater than zero.';
+
+  @override
+  String get validAmountForEveryPartPayment =>
+      'Please enter a valid amount for every part payment.';
+
+  @override
+  String get duplicatePartPaymentDate =>
+      'Two part payments cannot have the same date.';
+
+  @override
+  String get selectLoanStartDate => 'Please select the loan start date.';
+
+  @override
+  String get finalSummary => 'Final Summary';
+
+  @override
+  String get finalPayable => 'Final Payable';
+
+  @override
+  String get paymentHistory => 'Payment History';
+
+  @override
+  String get summary => 'Summary';
+
+  @override
+  String get totalCalculatedInterest => 'Total Calculated Interest';
+
+  @override
+  String get paymentAmount => 'Payment Amount';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get invalidDuration => 'Invalid duration';
+
+  @override
+  String get addPartPayment => 'Add Part Payment';
+
+  @override
+  String get selectLoanStartDateFirst =>
+      'Please select the loan start date first.';
+
+  @override
+  String get selectValidFinalCalculationDate =>
+      'Please select a valid final calculation date.';
+
+  @override
+  String get enterValidPrincipalAmount =>
+      'Please enter a valid principal amount.';
+
+  @override
+  String get selectFinalCalculationDate =>
+      'Please select the final calculation date.';
+
+  @override
+  String get selectPartPaymentDate => 'Please select the part-payment date.';
+
+  @override
+  String get enterValidPartPaymentAmount =>
+      'Please enter a valid part-payment amount.';
+
+  @override
+  String get partPaymentAfterLoanStartDate =>
+      'Part-payment date must be after the loan start date.';
+
+  @override
+  String get partPaymentBeforeFinalDate =>
+      'Part-payment date cannot be after the final date.';
+
+  @override
+  String get finalDateAfterLoanStartDate =>
+      'Final date must be after the loan start date.';
+
+  @override
+  String get paymentDateBeforeFinalDate =>
+      'Payment date cannot be after the final date.';
+
+  @override
+  String get selectPrincipalPaymentDate =>
+      'Please select the principal payment date.';
+
+  @override
+  String get principalPaymentAfterLoanStartDate =>
+      'Principal payment date must be after the loan start date.';
+
+  @override
+  String get partPaymentBeforeFinalCalculationDate =>
+      'Part-payment date cannot be after the final calculation date.';
+
+  @override
+  String get deletePayment => 'Delete payment';
+
+  @override
+  String get clearCalculationTitle => 'Clear Calculation?';
+
+  @override
+  String get clearCalculationMessage =>
+      'All entered data and calculation results will be removed.';
 }
