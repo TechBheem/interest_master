@@ -2,20 +2,9 @@ import 'dart:math';
 import '../main.dart';
 import '../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import '../models/part_payment.dart';
+import '../services/interest_calculator.dart';
 
-class PartPaymentEntry {
-  PartPaymentEntry({
-    this.date,
-    String amount = '',
-  }) : amountController = TextEditingController(text: amount);
-
-  DateTime? date;
-  final TextEditingController amountController;
-
-  void dispose() {
-    amountController.dispose();
-  }
-}
 class ValidatedPartPayment {
   const ValidatedPartPayment({
     required this.date,
@@ -47,7 +36,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
 
-  final List<PartPaymentEntry> partPayments = [];
+  final List<PartPayment> partPayments = [];
   final TextEditingController principalController =
   TextEditingController();
 
@@ -285,22 +274,31 @@ class _HomeScreenState extends State<HomeScreen> {
           return;
         }
 
-        final List<ValidatedPartPayment> payments =
-        getValidatedPartPayments();
-
-        final MultiplePaymentResult result =
-        calculateMultiplePaymentsInterestFirst(
+        final result =
+        InterestCalculator.calculateInterestFirstPayments(
           principal: principal,
-          payments: payments,
+          annualRate: rateType == 'Annual Percentage'
+              ? (double.tryParse(
+            annualRateController.text.trim(),
+          ) ??
+              0)
+              : (double.tryParse(
+            monthlyRateController.text.trim(),
+          ) ??
+              0) *
+              12,
+          startDate: startDate!,
+          endDate: endDate!,
+          payments: partPayments,
         );
 
         setState(() {
           originalPrincipal = principal;
           totalInterest = result.totalInterest;
           remainingPrincipal = result.remainingPrincipal;
-          remainingInterest =
-              result.finalPayable - result.remainingPrincipal;
-          totalAmount = result.finalPayable;
+          remainingInterest = result.remainingInterest;
+
+          totalAmount = result.totalAmount;
           totalDays = endDate!.difference(startDate!).inDays;
         });
 
@@ -332,19 +330,31 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    final double interest =
-    calculatePeriodInterest(
-      principal,
-      days,
+    final result = rateType == 'Annual Percentage'
+        ? InterestCalculator.calculateSimpleInterest(
+      principal: principal,
+      annualRate: double.tryParse(
+        annualRateController.text.trim(),
+      ) ??
+          0,
+      totalDays: days,
+    )
+        : InterestCalculator.calculateMonthlySimpleInterest(
+      principal: principal,
+      monthlyRatePerHundred: double.tryParse(
+        monthlyRateController.text.trim(),
+      ) ??
+          0,
+      totalDays: days,
     );
 
     setState(() {
       originalPrincipal = principal;
-      totalDays = days;
-      totalInterest = interest;
-      remainingPrincipal = principal;
-      remainingInterest = interest;
-      totalAmount = principal + interest;
+      totalDays = result.totalDays;
+      totalInterest = result.totalInterest;
+      remainingPrincipal = result.remainingPrincipal;
+      remainingInterest = result.remainingInterest;
+      totalAmount = result.totalAmount;
     });
   }
 
@@ -972,12 +982,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void addPartPayment() {
     setState(() {
-      partPayments.add(PartPaymentEntry());
+      partPayments.add(PartPayment());
     });
   }
 
-  List<PartPaymentEntry> getSortedPartPayments() {
-    final payments = List<PartPaymentEntry>.from(partPayments);
+  List<PartPayment> getSortedPartPayments() {
+    final payments = List<PartPayment>.from(partPayments);
 
     payments.sort((a, b) {
       if (a.date == null && b.date == null) return 0;
