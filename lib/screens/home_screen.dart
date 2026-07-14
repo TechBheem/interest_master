@@ -260,6 +260,12 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     if (paymentMethod == 'Part payment - Continue loan') {
+      if (partPayments.isEmpty) {
+        showMessage(
+          'Please add at least one part payment.',
+        );
+        return;
+      }
       debugPrint(
         'Multiple payments count: ${partPayments.length}',
       );
@@ -271,7 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
           return;
         }
 
-        if (!validatePartPayments()) {
+        if (!validatePartPayments(principal)) {
           return;
         }
 
@@ -1014,11 +1020,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return payments;
   }
 
-  bool validatePartPayments() {
+  bool validatePartPayments(double principal) {
     if (startDate == null || endDate == null) {
       return false;
     }
-
+    final Set<String> usedDates = {};
     for (final payment in partPayments) {
       final double? amount = double.tryParse(
         payment.amountController.text.trim(),
@@ -1029,21 +1035,42 @@ class _HomeScreenState extends State<HomeScreen> {
         return false;
       }
 
-      if (amount == null || amount <= 0) {
-        showMessage('Please enter a valid amount for every part payment.');
+      final String dateKey =
+          '${payment.date!.year}-'
+          '${payment.date!.month}-'
+          '${payment.date!.day}';
+
+      if (!usedDates.add(dateKey)) {
+        showMessage(
+          'Two part payments cannot have the same date.',
+        );
+        return false;
+      }
+      if (amount == null || !amount.isFinite) {
+        showMessage(
+          'Please enter a valid amount for every part payment.',
+        );
         return false;
       }
 
-      if (payment.date!.isBefore(startDate!)) {
+      if (amount <= 0) {
         showMessage(
-          'Part-payment dates cannot be before the loan start date.',
+          'Part-payment amount must be greater than zero.',
+        );
+        return false;
+      }
+
+
+      if (!payment.date!.isAfter(startDate!)) {
+        showMessage(
+          'Part-payment date must be after the loan start date.',
         );
         return false;
       }
 
       if (payment.date!.isAfter(endDate!)) {
         showMessage(
-          'Part-payment dates cannot be after the final calculation date.',
+          'Part-payment date cannot be after the final calculation date.',
         );
         return false;
       }
@@ -1258,19 +1285,34 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Row(
                             children: [
-                              Expanded(
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primaryContainer,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
                                 child: Text(
-                                  "Part Payment ${index + 1}",
+                                  'Payment #${index + 1}',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
+
+                              const Spacer(),
+
                               IconButton(
+                                tooltip: 'Delete payment',
                                 onPressed: () {
                                   setState(() {
                                     partPayments[index].dispose();
                                     partPayments.removeAt(index);
+                                    clearResult();
                                   });
                                 },
                                 icon: const Icon(Icons.delete_outline),
@@ -1280,49 +1322,77 @@ class _HomeScreenState extends State<HomeScreen> {
 
                           const SizedBox(height: 8),
 
-                          OutlinedButton.icon(
-                            onPressed: () async {
-                              final DateTime initialDate =
-                                  partPayments[index].date ?? startDate ?? today;
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () async {
+                                    final DateTime initialDate =
+                                        partPayments[index].date ??
+                                            startDate ??
+                                            today;
 
-                              final DateTime? selectedDate = await showDatePicker(
-                                context: context,
-                                initialDate: initialDate,
-                                firstDate: startDate ?? firstAllowedDate,
-                                lastDate: endDate ?? today,
-                              );
+                                    final DateTime? selectedDate =
+                                    await showDatePicker(
+                                      context: context,
+                                      initialDate: initialDate,
+                                      firstDate:
+                                      startDate ?? firstAllowedDate,
+                                      lastDate: endDate ?? today,
+                                    );
 
-                              if (selectedDate == null) {
-                                return;
-                              }
+                                    if (selectedDate == null) {
+                                      return;
+                                    }
 
-                              setState(() {
-                                partPayments[index].date = selectedDate;
-                              });
-                            },
-                            icon: const Icon(Icons.calendar_month),
-                            label: Text(
-                              partPayments[index].date == null
-                                  ? 'Choose Payment Date'
-                                  : formatDate(partPayments[index].date),
-                            ),
-                          ),
+                                    setState(() {
+                                      partPayments[index].date =
+                                          selectedDate;
+                                      clearResult();
+                                    });
+                                  },
+                                  icon: const Icon(
+                                    Icons.calendar_month,
+                                    size: 20,
+                                  ),
+                                  label: Text(
+                                    partPayments[index].date == null
+                                        ? 'Choose Date'
+                                        : formatDate(
+                                      partPayments[index].date,
+                                    ),
+                                  ),
+                                ),
+                              ),
 
-                          const SizedBox(height: 10),
-                          TextField(
-                            controller: partPayments[index].amountController,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            decoration: const InputDecoration(
-                              labelText: 'Payment Amount',
-                              prefixIcon: Icon(Icons.currency_rupee),
-                              border: OutlineInputBorder(),
-                            ),
+                              const SizedBox(width: 10),
+
+                              Expanded(
+                                child: TextField(
+                                  controller:
+                                  partPayments[index].amountController,
+                                  keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                                  onChanged: (_) {
+                                    setState(clearResult);
+                                  },
+                                  decoration: const InputDecoration(
+                                    labelText: 'Amount',
+                                    prefixIcon:
+                                    Icon(Icons.currency_rupee),
+                                    border: OutlineInputBorder(),
+                                    isDense: true,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
+
                   );
                 },
               ),
@@ -1609,6 +1679,11 @@ class _HomeScreenState extends State<HomeScreen> {
           paymentDate = null;
           paymentAmountController.clear();
           interestPaidController.text = '0';
+
+          for (final payment in partPayments) {
+            payment.dispose();
+          }
+          partPayments.clear();
           clearResult();
         });
       },
@@ -2198,6 +2273,33 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 12),
 
+            const Divider(height: 28),
+
+            Text(
+              'Summary',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            _buildResultRow(
+              'Principal',
+              formatCurrency(originalPrincipal ?? 0),
+            ),
+
+            _buildResultRow(
+              'Total Interest',
+              formatCurrency(totalInterest ?? 0),
+            ),
+
+            _buildResultRow(
+              'Final Payable',
+              formatCurrency(totalAmount ?? 0),
+              highlight: true,
+            ),
+
             _buildPeriodCard(
               title: isFullSettlement
                   ? l10n.loanToSettlementPeriod
@@ -2419,7 +2521,28 @@ class _HomeScreenState extends State<HomeScreen> {
             if (paymentBreakdowns.isNotEmpty)
               _buildPaymentBreakdownList(),
 
-            const Divider(height: 28),
+            const Divider(height: 30),
+
+            Text(
+              'Final Summary',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 14),
+
+            _buildResultRow(
+              'Original Principal',
+              formatCurrency(originalPrincipal ?? 0),
+            ),
+
+            _buildResultRow(
+              'Total Interest',
+              formatCurrency(totalInterest ?? 0),
+            ),
+
+            const Divider(height: 22),
 
             _buildResultRow(
               l10n.finalPayableAmount,
