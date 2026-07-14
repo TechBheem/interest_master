@@ -16,6 +16,27 @@ class PartPaymentEntry {
     amountController.dispose();
   }
 }
+class ValidatedPartPayment {
+  const ValidatedPartPayment({
+    required this.date,
+    required this.amount,
+  });
+
+  final DateTime date;
+  final double amount;
+}
+
+class MultiplePaymentResult {
+  const MultiplePaymentResult({
+    required this.totalInterest,
+    required this.finalPayable,
+    required this.remainingPrincipal,
+  });
+
+  final double totalInterest;
+  final double finalPayable;
+  final double remainingPrincipal;
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -178,8 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     DateTime lastDate = today;
 
-    if (paymentMethod ==
-        'Part payment - Continue loan' &&
+    if (paymentMethod == 'Part payment - Continue loan' &&
         endDate != null) {
       lastDate = endDate!;
     }
@@ -226,8 +246,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     clearResult();
 
-    final double? principal =
-    double.tryParse(
+    final double? principal = double.tryParse(
       principalController.text.trim(),
     );
 
@@ -235,7 +254,6 @@ class _HomeScreenState extends State<HomeScreen> {
       showMessage(
         'Please enter a valid principal amount.',
       );
-
       return;
     }
 
@@ -243,7 +261,6 @@ class _HomeScreenState extends State<HomeScreen> {
       showMessage(
         'Please select the loan start date.',
       );
-
       return;
     }
 
@@ -252,8 +269,44 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    if (paymentMethod ==
-        'Part payment - Continue loan') {
+    if (paymentMethod == 'Part payment - Continue loan') {
+      debugPrint(
+        'Multiple payments count: ${partPayments.length}',
+      );
+      if (partPayments.isNotEmpty) {
+        if (endDate == null) {
+          showMessage(
+            'Please select the final calculation date.',
+          );
+          return;
+        }
+
+        if (!validatePartPayments()) {
+          return;
+        }
+
+        final List<ValidatedPartPayment> payments =
+        getValidatedPartPayments();
+
+        final MultiplePaymentResult result =
+        calculateMultiplePaymentsInterestFirst(
+          principal: principal,
+          payments: payments,
+        );
+
+        setState(() {
+          originalPrincipal = principal;
+          totalInterest = result.totalInterest;
+          remainingPrincipal = result.remainingPrincipal;
+          remainingInterest =
+              result.finalPayable - result.remainingPrincipal;
+          totalAmount = result.finalPayable;
+          totalDays = endDate!.difference(startDate!).inDays;
+        });
+
+        return;
+      }
+
       calculatePartPayment(principal);
       return;
     }
@@ -261,12 +314,11 @@ class _HomeScreenState extends State<HomeScreen> {
     calculateFullPrincipalSettlement(principal);
   }
 
-  void calculateWithoutPayment(double principal,) {
+  void calculateWithoutPayment(double principal) {
     if (endDate == null) {
       showMessage(
         'Please select the final calculation date.',
       );
-
       return;
     }
 
@@ -277,7 +329,6 @@ class _HomeScreenState extends State<HomeScreen> {
       showMessage(
         'Final date must be after the start date.',
       );
-
       return;
     }
 
@@ -289,14 +340,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
     setState(() {
       originalPrincipal = principal;
-
       totalDays = days;
-
       totalInterest = interest;
-
       remainingPrincipal = principal;
       remainingInterest = interest;
-
       totalAmount = principal + interest;
     });
   }
@@ -927,6 +974,140 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       partPayments.add(PartPaymentEntry());
     });
+  }
+
+  List<PartPaymentEntry> getSortedPartPayments() {
+    final payments = List<PartPaymentEntry>.from(partPayments);
+
+    payments.sort((a, b) {
+      if (a.date == null && b.date == null) return 0;
+      if (a.date == null) return 1;
+      if (b.date == null) return -1;
+      return a.date!.compareTo(b.date!);
+    });
+
+    return payments;
+  }
+
+  bool validatePartPayments() {
+    if (startDate == null || endDate == null) {
+      return false;
+    }
+
+    for (final payment in partPayments) {
+      final double? amount = double.tryParse(
+        payment.amountController.text.trim(),
+      );
+
+      if (payment.date == null) {
+        showMessage('Please select a date for every part payment.');
+        return false;
+      }
+
+      if (amount == null || amount <= 0) {
+        showMessage('Please enter a valid amount for every part payment.');
+        return false;
+      }
+
+      if (payment.date!.isBefore(startDate!)) {
+        showMessage(
+          'Part-payment dates cannot be before the loan start date.',
+        );
+        return false;
+      }
+
+      if (payment.date!.isAfter(endDate!)) {
+        showMessage(
+          'Part-payment dates cannot be after the final calculation date.',
+        );
+        return false;
+      }
+    }
+
+    return true;
+  }
+  List<ValidatedPartPayment> getValidatedPartPayments() {
+    final List<ValidatedPartPayment> payments = partPayments.map((entry) {
+      return ValidatedPartPayment(
+        date: entry.date!,
+        amount: double.parse(
+          entry.amountController.text.trim(),
+        ),
+      );
+    }).toList();
+
+    payments.sort(
+          (a, b) => a.date.compareTo(b.date),
+    );
+
+    return payments;
+  }
+
+  MultiplePaymentResult calculateMultiplePaymentsInterestFirst({
+    required double principal,
+    required List<ValidatedPartPayment> payments,
+  }) {
+    double currentPrincipal = principal;
+    double unpaidInterest = 0;
+    double totalCalculatedInterest = 0;
+
+    DateTime currentDate = startDate!;
+
+    for (final payment in payments) {
+      debugPrint(
+        'Payment: ${payment.date} - ₹${payment.amount}',
+      );
+      final int days =
+          payment.date.difference(currentDate).inDays;
+
+      if (days > 0 && currentPrincipal > 0) {
+        final double periodInterest =
+        calculatePeriodInterest(
+          currentPrincipal,
+          days,
+        );
+
+        unpaidInterest += periodInterest;
+        totalCalculatedInterest += periodInterest;
+      }
+
+      double paymentBalance = payment.amount;
+
+      final double paidTowardsInterest =
+      min(paymentBalance, unpaidInterest).toDouble();
+
+      unpaidInterest -= paidTowardsInterest;
+      paymentBalance -= paidTowardsInterest;
+
+      final double paidTowardsPrincipal =
+      min(paymentBalance, currentPrincipal).toDouble();
+
+      currentPrincipal -= paidTowardsPrincipal;
+      currentDate = payment.date;
+    }
+
+    final int finalDays =
+        endDate!.difference(currentDate).inDays;
+
+    if (finalDays > 0 && currentPrincipal > 0) {
+      final double finalInterest =
+      calculatePeriodInterest(
+        currentPrincipal,
+        finalDays,
+      );
+
+      unpaidInterest += finalInterest;
+      totalCalculatedInterest += finalInterest;
+    }
+
+    final double finalPayable =
+        currentPrincipal + unpaidInterest;
+
+    return MultiplePaymentResult(
+      totalInterest: totalCalculatedInterest,
+      finalPayable: finalPayable,
+      remainingPrincipal: currentPrincipal,
+    );
   }
 
   @override
