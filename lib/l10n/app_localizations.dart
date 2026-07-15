@@ -999,6 +999,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All entered data and calculation results will be removed.'**
   String get clearCalculationMessage;
+
+  /// No description provided for @shareCalculation.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Calculation'**
+  String get shareCalculation;
+
+  /// No description provided for @shareAsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as Text'**
+  String get shareAsText;
+
+  /// No description provided for @exportAsPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as PDF'**
+  String get exportAsPdf;
+
+  /// No description provided for @calculatedUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated using'**
+  String get calculatedUsing;
+
+  /// No description provided for @professionalInterestCalculationReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional Interest Calculation Report'**
+  String get professionalInterestCalculationReport;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
 }
 
 class _AppLocalizationsDelegate

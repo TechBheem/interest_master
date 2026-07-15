@@ -496,4 +496,23 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get clearCalculationMessage =>
       'నమోదు చేసిన మొత్తం డేటా మరియు లెక్కింపు ఫలితాలు తొలగించబడతాయి.';
+
+  @override
+  String get shareCalculation => 'లెక్కింపును పంచుకోండి';
+
+  @override
+  String get shareAsText => 'టెక్స్ట్‌గా పంచుకోండి';
+
+  @override
+  String get exportAsPdf => 'PDF‌గా ఎగుమతి చేయండి';
+
+  @override
+  String get calculatedUsing => 'దీనిని ఉపయోగించి లెక్కించబడింది';
+
+  @override
+  String get professionalInterestCalculationReport =>
+      'ప్రొఫెషనల్ వడ్డీ లెక్కింపు నివేదిక';
+
+  @override
+  String get comingSoon => 'త్వరలో అందుబాటులో ఉంటుంది';
 }

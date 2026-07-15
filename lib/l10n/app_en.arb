@@ -192,6 +192,12 @@
    "partPaymentBeforeFinalCalculationDate": "Part-payment date cannot be after the final calculation date.",
    "deletePayment": "Delete payment",
    "clearCalculationTitle": "Clear Calculation?",
-   "clearCalculationMessage": "All entered data and calculation results will be removed."
+   "clearCalculationMessage": "All entered data and calculation results will be removed.",
+   "shareCalculation": "Share Calculation",
+   "shareAsText": "Share as Text",
+   "exportAsPdf": "Export as PDF",
+   "calculatedUsing": "Calculated using",
+   "professionalInterestCalculationReport": "Professional Interest Calculation Report",
+   "comingSoon": "Coming soon"
 
 }

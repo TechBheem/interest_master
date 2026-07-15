@@ -3,8 +3,13 @@ import '../main.dart';
 import '../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../models/part_payment.dart';
+import 'package:share_plus/share_plus.dart';
 import '../services/interest_calculator.dart';
 import '../models/payment_breakdown.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+import 'package:flutter/services.dart';
 class ValidatedPartPayment {
   const ValidatedPartPayment({
     required this.date,
@@ -1165,7 +1170,254 @@ class _HomeScreenState extends State<HomeScreen> {
       remainingPrincipal: currentPrincipal,
     );
   }
+  String localizedInterestRate() {
+    final l10n = AppLocalizations.of(context)!;
 
+    if (rateType == 'Annual Percentage') {
+      return '${annualRateController.text.trim()} ${l10n.perYear}';
+    }
+
+    return '${monthlyRateController.text.trim()} per 100/month';
+  }
+  String formatPdfCurrency(double amount) {
+    return 'Rs. ${amount.toStringAsFixed(2)}';
+  }
+  String buildShareText() {
+    final l10n = AppLocalizations.of(context)!;
+
+    final StringBuffer buffer = StringBuffer()
+      ..writeln(l10n.appTitle)
+      ..writeln()
+      ..writeln('${l10n.originalPrincipal}: '
+          '${formatPdfCurrency(originalPrincipal ?? 0)}')
+      ..writeln('${l10n.interestType}: '
+          '${interestType == 'Simple Interest'
+          ? l10n.simpleInterest
+          : l10n.compoundInterest}')
+      ..writeln(
+        '${l10n.interestRate}: ${localizedInterestRate()}',
+      )
+      ..writeln('${l10n.loanStartDate}: ${formatDate(startDate)}');
+
+    if (endDate != null) {
+      buffer.writeln(
+        '${l10n.finalCalculationDate}: ${formatDate(endDate)}',
+      );
+    }
+
+    if (partPayments.isNotEmpty) {
+      buffer
+        ..writeln()
+        ..writeln(l10n.paymentHistory);
+
+      final payments = getValidatedPartPayments();
+
+      for (int index = 0; index < payments.length; index++) {
+        final payment = payments[index];
+
+        buffer.writeln(
+          '${l10n.paymentNumber(index + 1)}: '
+              '${formatDate(payment.date)} — '
+              '${formatPdfCurrency(payment.amount)}',
+        );
+      }
+    }
+
+    buffer
+      ..writeln()
+      ..writeln(
+        '${l10n.totalInterest}: ${formatPdfCurrency(totalInterest ?? 0)}',
+      )
+      ..writeln(
+        '${l10n.remainingPrincipal}: '
+            '${formatPdfCurrency(remainingPrincipal ?? originalPrincipal ?? 0)}',
+      )
+      ..writeln(
+        '${l10n.finalPayable}: ${formatPdfCurrency(totalAmount ?? 0)}',
+      )
+      ..writeln()
+      ..writeln('${l10n.calculatedUsing} ${l10n.appTitle}');
+
+    return buffer.toString();
+  }
+
+  Future<void> exportCalculationAsPdf() async {
+    final document = pw.Document();
+    final regularFont = await PdfGoogleFonts.notoSansRegular();
+    final boldFont = await PdfGoogleFonts.notoSansBold();
+    final logoBytes = await rootBundle.load(
+      'assets/images/interest_master_logo.png',
+    );
+
+    final logoImage = pw.MemoryImage(
+      logoBytes.buffer.asUint8List(),
+    );
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final shareText = buildShareText();
+
+    document.addPage(
+      pw.MultiPage(
+        pageTheme: pw.PageTheme(
+          pageFormat: PdfPageFormat.a4,
+          margin: const pw.EdgeInsets.all(32),
+          theme: pw.ThemeData.withFont(
+            base: regularFont,
+            bold: boldFont,
+          ),
+        ),
+        build: (pw.Context pdfContext) {
+          return [
+            pw.Row(
+              children: [
+                pw.Image(
+                  logoImage,
+                  width: 55,
+                  height: 55,
+                ),
+                pw.SizedBox(width: 16),
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      l10n.appTitle,
+                      style: pw.TextStyle(
+                        font: boldFont,
+                        fontSize: 24,
+                      ),
+                    ),
+                    pw.Text(
+                      'Professional Interest Calculation Report',
+                      style: pw.TextStyle(
+                        font: regularFont,
+                        fontSize: 12,
+                        color: PdfColors.grey700,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+
+            pw.SizedBox(height: 16),
+
+            pw.Divider(),
+
+            pw.SizedBox(height: 16),
+
+            pw.Text(
+              shareText,
+              style: pw.TextStyle(
+                font: regularFont,
+                fontSize: 12,
+                lineSpacing: 5,
+              ),
+            ),
+          ];
+        },
+      ),
+    );
+
+    await Printing.sharePdf(
+      bytes: await document.save(),
+      filename: 'interest_master_calculation.pdf',
+    );
+  }
+  void showShareOptions() {
+    final String languageCode =
+        Localizations.localeOf(context).languageCode;
+
+    final bool isPdfAvailable = languageCode == 'en';
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  AppLocalizations.of(context)!.shareCalculation,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                ListTile(
+                  leading: const Icon(Icons.share_outlined),
+                  title: Text(
+                    AppLocalizations.of(context)!.shareAsText,
+                  ),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+
+                    SharePlus.instance.share(
+                      ShareParams(
+                        text: buildShareText(),
+                      ),
+                    );
+                  },
+                ),
+
+                ListTile(
+                  leading: const Icon(Icons.picture_as_pdf_outlined),
+                  title: Text(
+                    AppLocalizations.of(context)!.exportAsPdf,
+                  ),
+                  subtitle: !isPdfAvailable
+                      ? Text(AppLocalizations.of(context)!.comingSoon)
+                      : null,
+                  enabled: isPdfAvailable,
+                  onTap: isPdfAvailable
+                      ? () async {
+                    Navigator.pop(sheetContext);
+
+                    await Future<void>.delayed(
+                      const Duration(milliseconds: 250),
+                    );
+
+                    if (!mounted) return;
+
+                    try {
+                      await exportCalculationAsPdf();
+                    } catch (error, stackTrace) {
+                      debugPrint('PDF export error: $error');
+                      debugPrintStack(stackTrace: stackTrace);
+
+                      if (!mounted) return;
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Unable to export PDF: $error',
+                          ),
+                        ),
+                      );
+                    }
+                  }
+                      : null,
+                ),
+
+                ListTile(
+                  leading: const Icon(Icons.close),
+                  title: Text(
+                    MaterialLocalizations.of(context).cancelButtonLabel,
+                  ),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
   @override
   Widget build(BuildContext context,) {
     return Scaffold(
@@ -1513,6 +1765,14 @@ class _HomeScreenState extends State<HomeScreen> {
               if (totalAmount != null) ...[
                 const SizedBox(height: 24),
                 _buildResultCard(),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () => showShareOptions(),
+                  icon: const Icon(Icons.share),
+                  label: Text(
+                    AppLocalizations.of(context)!.shareCalculation,
+                  ),
+                ),
               ],
             ],
           ),
@@ -2317,8 +2577,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return '${annualRateController.text.trim()} ${l10n.perYear}';
       }
 
-      return '₹${monthlyRateController.text.trim()} '
-          '${l10n.perHundredPerMonth}';
+      return '${monthlyRateController.text.trim()} per 100/month';
     }
 
     return Card(

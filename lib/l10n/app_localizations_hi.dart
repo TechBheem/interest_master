@@ -487,4 +487,23 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get clearCalculationMessage =>
       'दर्ज किया गया सारा डेटा और गणना परिणाम हटा दिए जाएँगे।';
+
+  @override
+  String get shareCalculation => 'गणना साझा करें';
+
+  @override
+  String get shareAsText => 'टेक्स्ट के रूप में साझा करें';
+
+  @override
+  String get exportAsPdf => 'PDF के रूप में निर्यात करें';
+
+  @override
+  String get calculatedUsing => 'इसका उपयोग करके गणना की गई';
+
+  @override
+  String get professionalInterestCalculationReport =>
+      'व्यावसायिक ब्याज गणना रिपोर्ट';
+
+  @override
+  String get comingSoon => 'जल्द उपलब्ध होगा';
 }

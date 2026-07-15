@@ -192,5 +192,11 @@
   "partPaymentBeforeFinalCalculationDate": "पार्ट पेमेंट की तारीख अंतिम गणना तिथि के बाद नहीं हो सकती।",
   "deletePayment": "भुगतान हटाएँ",
   "clearCalculationTitle": "गणना साफ़ करें?",
-  "clearCalculationMessage": "दर्ज किया गया सारा डेटा और गणना परिणाम हटा दिए जाएँगे।"
+  "clearCalculationMessage": "दर्ज किया गया सारा डेटा और गणना परिणाम हटा दिए जाएँगे।",
+  "shareCalculation": "गणना साझा करें",
+  "shareAsText": "टेक्स्ट के रूप में साझा करें",
+  "exportAsPdf": "PDF के रूप में निर्यात करें",
+  "calculatedUsing": "इसका उपयोग करके गणना की गई",
+  "professionalInterestCalculationReport": "व्यावसायिक ब्याज गणना रिपोर्ट",
+  "comingSoon": "जल्द उपलब्ध होगा"
 }

@@ -191,5 +191,11 @@
   "partPaymentBeforeFinalCalculationDate": "పార్ట్ పేమెంట్ తేదీ తుది లెక్కింపు తేదీ తర్వాత ఉండకూడదు.",
   "deletePayment": "చెల్లింపును తొలగించు",
   "clearCalculationTitle": "లెక్కింపును క్లియర్ చేయాలా?",
-  "clearCalculationMessage": "నమోదు చేసిన మొత్తం డేటా మరియు లెక్కింపు ఫలితాలు తొలగించబడతాయి."
+  "clearCalculationMessage": "నమోదు చేసిన మొత్తం డేటా మరియు లెక్కింపు ఫలితాలు తొలగించబడతాయి.",
+  "shareCalculation": "లెక్కింపును పంచుకోండి",
+  "shareAsText": "టెక్స్ట్‌గా పంచుకోండి",
+  "exportAsPdf": "PDF‌గా ఎగుమతి చేయండి",
+  "calculatedUsing": "దీనిని ఉపయోగించి లెక్కించబడింది",
+  "professionalInterestCalculationReport": "ప్రొఫెషనల్ వడ్డీ లెక్కింపు నివేదిక",
+  "comingSoon": "త్వరలో అందుబాటులో ఉంటుంది"
 }

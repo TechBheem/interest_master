@@ -495,4 +495,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get clearCalculationMessage =>
       'All entered data and calculation results will be removed.';
+
+  @override
+  String get shareCalculation => 'Share Calculation';
+
+  @override
+  String get shareAsText => 'Share as Text';
+
+  @override
+  String get exportAsPdf => 'Export as PDF';
+
+  @override
+  String get calculatedUsing => 'Calculated using';
+
+  @override
+  String get professionalInterestCalculationReport =>
+      'Professional Interest Calculation Report';
+
+  @override
+  String get comingSoon => 'Coming soon';
 }
