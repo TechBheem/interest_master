@@ -10,6 +10,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:flutter/services.dart';
+import '../services/localized_pdf_page_renderer.dart';
 
 class ValidatedPartPayment {
   const ValidatedPartPayment({required this.date, required this.amount});
@@ -1064,8 +1065,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> exportCalculationAsPdf() async {
     final document = pw.Document();
-    final regularFont = await PdfGoogleFonts.notoSansRegular();
-    final boldFont = await PdfGoogleFonts.notoSansBold();
+    final String languageCode = Localizations.localeOf(context).languageCode;
+
+    final String fontAsset = switch (languageCode) {
+      'te' => 'assets/fonts/NotoSansTelugu-Regular.ttf',
+      'hi' => 'assets/fonts/NotoSansDevanagari-Regular.ttf',
+      _ => 'assets/fonts/NotoSans-Regular.ttf',
+    };
+
+    final ByteData fontData = await rootBundle.load(fontAsset);
+    final pw.Font regularFont = pw.Font.ttf(fontData);
+    final pw.Font boldFont = regularFont;
     final logoBytes = await rootBundle.load(
       'assets/images/interest_master_logo.png',
     );
@@ -1074,6 +1084,37 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
     final shareText = buildShareText();
+
+    if (languageCode == 'te' || languageCode == 'hi') {
+      final Uint8List localizedPage = await LocalizedPdfPageRenderer.render(
+        languageCode: languageCode,
+        title: l10n.appTitle,
+        subtitle: 'Professional Interest Calculation Report',
+        body: shareText,
+      );
+
+      final pw.MemoryImage pageImage = pw.MemoryImage(localizedPage);
+
+      document.addPage(
+        pw.Page(
+          pageFormat: PdfPageFormat.a4,
+          margin: pw.EdgeInsets.zero,
+          build: (pw.Context context) {
+            return pw.FullPage(
+              ignoreMargins: true,
+              child: pw.Image(pageImage, fit: pw.BoxFit.contain),
+            );
+          },
+        ),
+      );
+
+      await Printing.sharePdf(
+        bytes: await document.save(),
+        filename: 'interest_master_calculation.pdf',
+      );
+
+      return;
+    }
 
     document.addPage(
       pw.MultiPage(
@@ -1136,7 +1177,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void showShareOptions() {
     final String languageCode = Localizations.localeOf(context).languageCode;
 
-    final bool isPdfAvailable = languageCode == 'en';
+    final bool isPdfAvailable =
+        languageCode == 'en' || languageCode == 'te' || languageCode == 'hi';
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
