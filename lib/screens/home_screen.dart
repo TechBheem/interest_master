@@ -1105,7 +1105,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final Uint8List localizedPage = await LocalizedPdfPageRenderer.render(
         languageCode: languageCode,
         title: l10n.appTitle,
-        subtitle: 'Professional Interest Calculation Report',
+        subtitle: l10n.professionalInterestCalculationReport,
         body: shareText,
       );
 
