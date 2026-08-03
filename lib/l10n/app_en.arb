@@ -44,7 +44,7 @@
   "loanPeriod": "Loan Period",
   "loanStartDate": "Loan Start Date",
   "finalCalculationDate": "Final Calculation Date",
-  "availableDates": "Available dates: 01-01-1990 to today",
+  "availableDates": "Start date: 01-01-1990 to today; final date: up to 10 years ahead",
   "chooseDate": "Choose date",
 
   "partPaymentDetails": "Part Payment Details",
@@ -198,6 +198,7 @@
    "exportAsPdf": "Export as PDF",
    "calculatedUsing": "Calculated using",
    "professionalInterestCalculationReport": "Professional Interest Calculation Report",
-   "comingSoon": "Coming soon"
-
+   "comingSoon": "Coming soon",
+  "kannada": "Kannada",
+  "tamil": "Tamil"
 }
