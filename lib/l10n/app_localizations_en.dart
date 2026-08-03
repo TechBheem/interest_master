@@ -112,7 +112,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finalCalculationDate => 'Final Calculation Date';
 
   @override
-  String get availableDates => 'Available dates: 01-01-1990 to today';
+  String get availableDates =>
+      'Start date: 01-01-1990 to today; final date: up to 10 years ahead';
 
   @override
   String get chooseDate => 'Choose date';
@@ -215,16 +216,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get interestBeforePayment => 'Interest Before Payment';
 
   @override
-  String get paymentDate => 'Payment Date';
-
-  @override
   String get paymentReceived => 'Payment Received';
-
-  @override
-  String get appliedToInterest => 'Applied to Interest';
-
-  @override
-  String get appliedToPrincipal => 'Applied to Principal';
 
   @override
   String get afterPartPayment => 'After Part Payment';
@@ -302,10 +294,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please select the final calculation date.';
 
   @override
-  String get finalDateAfterStartDate =>
-      'Final date must be after the start date.';
-
-  @override
   String get pleaseSelectPartPaymentDate =>
       'Please select the part-payment date.';
 
@@ -330,10 +318,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Principal payment date must be after the loan start date.';
 
   @override
-  String get interestPaidCannotBeNegative =>
-      'Interest paid cannot be negative.';
-
-  @override
   String get invalidAnnualRate => 'Please enter a valid annual interest rate.';
 
   @override
@@ -344,19 +328,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get year => 'year';
 
   @override
-  String get years => 'years';
-
-  @override
   String get month => 'month';
 
   @override
-  String get months => 'months';
-
-  @override
   String get day => 'day';
-
-  @override
-  String get days => 'days';
 
   @override
   String get disclaimer =>
@@ -415,6 +390,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finalPayable => 'Final Payable';
 
   @override
+  String get interestPaidCannotBeNegative =>
+      'Interest paid cannot be negative.';
+
+  @override
   String get paymentHistory => 'Payment History';
 
   @override
@@ -424,10 +403,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalCalculatedInterest => 'Total Calculated Interest';
 
   @override
+  String get paymentDate => 'Payment Date';
+
+  @override
   String get paymentAmount => 'Payment Amount';
 
   @override
+  String get appliedToInterest => 'Applied to Interest';
+
+  @override
+  String get appliedToPrincipal => 'Applied to Principal';
+
+  @override
   String get payment => 'Payment';
+
+  @override
+  String get years => 'years';
+
+  @override
+  String get days => 'days';
+
+  @override
+  String get months => 'months';
 
   @override
   String get invalidDuration => 'Invalid duration';
@@ -450,6 +447,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get selectFinalCalculationDate =>
       'Please select the final calculation date.';
+
+  @override
+  String get finalDateAfterStartDate =>
+      'Final date must be after the start date.';
 
   @override
   String get selectPartPaymentDate => 'Please select the part-payment date.';
@@ -514,4 +515,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comingSoon => 'Coming soon';
+
+  @override
+  String get kannada => 'Kannada';
+
+  @override
+  String get tamil => 'Tamil';
 }

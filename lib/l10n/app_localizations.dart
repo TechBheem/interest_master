@@ -307,7 +307,7 @@ abstract class AppLocalizations {
   /// No description provided for @availableDates.
   ///
   /// In en, this message translates to:
-  /// **'Available dates: 01-01-1990 to today'**
+  /// **'Start date: 01-01-1990 to today; final date: up to 10 years ahead'**
   String get availableDates;
 
   /// No description provided for @chooseDate.
@@ -502,29 +502,11 @@ abstract class AppLocalizations {
   /// **'Interest Before Payment'**
   String get interestBeforePayment;
 
-  /// No description provided for @paymentDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment Date'**
-  String get paymentDate;
-
   /// No description provided for @paymentReceived.
   ///
   /// In en, this message translates to:
   /// **'Payment Received'**
   String get paymentReceived;
-
-  /// No description provided for @appliedToInterest.
-  ///
-  /// In en, this message translates to:
-  /// **'Applied to Interest'**
-  String get appliedToInterest;
-
-  /// No description provided for @appliedToPrincipal.
-  ///
-  /// In en, this message translates to:
-  /// **'Applied to Principal'**
-  String get appliedToPrincipal;
 
   /// No description provided for @afterPartPayment.
   ///
@@ -670,12 +652,6 @@ abstract class AppLocalizations {
   /// **'Please select the final calculation date.'**
   String get pleaseSelectFinalDate;
 
-  /// No description provided for @finalDateAfterStartDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Final date must be after the start date.'**
-  String get finalDateAfterStartDate;
-
   /// No description provided for @pleaseSelectPartPaymentDate.
   ///
   /// In en, this message translates to:
@@ -712,12 +688,6 @@ abstract class AppLocalizations {
   /// **'Principal payment date must be after the loan start date.'**
   String get principalPaymentDateAfterStart;
 
-  /// No description provided for @interestPaidCannotBeNegative.
-  ///
-  /// In en, this message translates to:
-  /// **'Interest paid cannot be negative.'**
-  String get interestPaidCannotBeNegative;
-
   /// No description provided for @invalidAnnualRate.
   ///
   /// In en, this message translates to:
@@ -736,35 +706,17 @@ abstract class AppLocalizations {
   /// **'year'**
   String get year;
 
-  /// No description provided for @years.
-  ///
-  /// In en, this message translates to:
-  /// **'years'**
-  String get years;
-
   /// No description provided for @month.
   ///
   /// In en, this message translates to:
   /// **'month'**
   String get month;
 
-  /// No description provided for @months.
-  ///
-  /// In en, this message translates to:
-  /// **'months'**
-  String get months;
-
   /// No description provided for @day.
   ///
   /// In en, this message translates to:
   /// **'day'**
   String get day;
-
-  /// No description provided for @days.
-  ///
-  /// In en, this message translates to:
-  /// **'days'**
-  String get days;
 
   /// No description provided for @disclaimer.
   ///
@@ -862,6 +814,12 @@ abstract class AppLocalizations {
   /// **'Final Payable'**
   String get finalPayable;
 
+  /// No description provided for @interestPaidCannotBeNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest paid cannot be negative.'**
+  String get interestPaidCannotBeNegative;
+
   /// No description provided for @paymentHistory.
   ///
   /// In en, this message translates to:
@@ -880,17 +838,53 @@ abstract class AppLocalizations {
   /// **'Total Calculated Interest'**
   String get totalCalculatedInterest;
 
+  /// No description provided for @paymentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Date'**
+  String get paymentDate;
+
   /// No description provided for @paymentAmount.
   ///
   /// In en, this message translates to:
   /// **'Payment Amount'**
   String get paymentAmount;
 
+  /// No description provided for @appliedToInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to Interest'**
+  String get appliedToInterest;
+
+  /// No description provided for @appliedToPrincipal.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied to Principal'**
+  String get appliedToPrincipal;
+
   /// No description provided for @payment.
   ///
   /// In en, this message translates to:
   /// **'Payment'**
   String get payment;
+
+  /// No description provided for @years.
+  ///
+  /// In en, this message translates to:
+  /// **'years'**
+  String get years;
+
+  /// No description provided for @days.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get days;
+
+  /// No description provided for @months.
+  ///
+  /// In en, this message translates to:
+  /// **'months'**
+  String get months;
 
   /// No description provided for @invalidDuration.
   ///
@@ -927,6 +921,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please select the final calculation date.'**
   String get selectFinalCalculationDate;
+
+  /// No description provided for @finalDateAfterStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Final date must be after the start date.'**
+  String get finalDateAfterStartDate;
 
   /// No description provided for @selectPartPaymentDate.
   ///
@@ -1035,6 +1035,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Coming soon'**
   String get comingSoon;
+
+  /// No description provided for @kannada.
+  ///
+  /// In en, this message translates to:
+  /// **'Kannada'**
+  String get kannada;
+
+  /// No description provided for @tamil.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil'**
+  String get tamil;
 }
 
 class _AppLocalizationsDelegate

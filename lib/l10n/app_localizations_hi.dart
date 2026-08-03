@@ -215,16 +215,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get interestBeforePayment => 'भुगतान से पहले ब्याज';
 
   @override
-  String get paymentDate => 'भुगतान तिथि';
-
-  @override
   String get paymentReceived => 'प्राप्त भुगतान';
-
-  @override
-  String get appliedToInterest => 'ब्याज में समायोजित';
-
-  @override
-  String get appliedToPrincipal => 'मूलधन में समायोजित';
 
   @override
   String get afterPartPayment => 'आंशिक भुगतान के बाद';
@@ -299,10 +290,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pleaseSelectFinalDate => 'कृपया अंतिम गणना तिथि चुनें।';
 
   @override
-  String get finalDateAfterStartDate =>
-      'अंतिम तिथि प्रारंभ तिथि के बाद होनी चाहिए।';
-
-  @override
   String get pleaseSelectPartPaymentDate => 'कृपया आंशिक भुगतान तिथि चुनें।';
 
   @override
@@ -326,10 +313,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'मूलधन भुगतान तिथि ऋण प्रारंभ तिथि के बाद होनी चाहिए।';
 
   @override
-  String get interestPaidCannotBeNegative =>
-      'भुगतान किया गया ब्याज ऋणात्मक नहीं हो सकता।';
-
-  @override
   String get invalidAnnualRate => 'कृपया मान्य वार्षिक ब्याज दर दर्ज करें।';
 
   @override
@@ -339,19 +322,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get year => 'वर्ष';
 
   @override
-  String get years => 'वर्ष';
-
-  @override
   String get month => 'महीना';
 
   @override
-  String get months => 'महीने';
-
-  @override
   String get day => 'दिन';
-
-  @override
-  String get days => 'दिन';
 
   @override
   String get disclaimer =>
@@ -410,6 +384,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get finalPayable => 'अंतिम देय राशि';
 
   @override
+  String get interestPaidCannotBeNegative =>
+      'भुगतान किया गया ब्याज ऋणात्मक नहीं हो सकता।';
+
+  @override
   String get paymentHistory => 'भुगतान इतिहास';
 
   @override
@@ -419,10 +397,28 @@ class AppLocalizationsHi extends AppLocalizations {
   String get totalCalculatedInterest => 'कुल गणना किया गया ब्याज';
 
   @override
+  String get paymentDate => 'भुगतान तिथि';
+
+  @override
   String get paymentAmount => 'भुगतान राशि';
 
   @override
+  String get appliedToInterest => 'ब्याज में समायोजित';
+
+  @override
+  String get appliedToPrincipal => 'मूलधन में समायोजित';
+
+  @override
   String get payment => 'भुगतान';
+
+  @override
+  String get years => 'वर्ष';
+
+  @override
+  String get days => 'दिन';
+
+  @override
+  String get months => 'महीने';
 
   @override
   String get invalidDuration => 'अमान्य अवधि';
@@ -443,6 +439,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get selectFinalCalculationDate => 'कृपया अंतिम गणना तिथि चुनें।';
+
+  @override
+  String get finalDateAfterStartDate =>
+      'अंतिम तिथि प्रारंभ तिथि के बाद होनी चाहिए।';
 
   @override
   String get selectPartPaymentDate => 'कृपया पार्ट पेमेंट की तारीख चुनें।';
@@ -506,4 +506,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get comingSoon => 'जल्द उपलब्ध होगा';
+
+  @override
+  String get kannada => 'Kannada';
+
+  @override
+  String get tamil => 'Tamil';
 }

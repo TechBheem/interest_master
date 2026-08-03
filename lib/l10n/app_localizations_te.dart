@@ -216,16 +216,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get interestBeforePayment => 'చెల్లింపుకు ముందు వడ్డీ';
 
   @override
-  String get paymentDate => 'చెల్లింపు తేదీ';
-
-  @override
   String get paymentReceived => 'అందుకున్న చెల్లింపు';
-
-  @override
-  String get appliedToInterest => 'వడ్డీకి వర్తింపజేయబడింది';
-
-  @override
-  String get appliedToPrincipal => 'అసలుకు వర్తింపజేయబడింది';
 
   @override
   String get afterPartPayment => 'పాక్షిక చెల్లింపుకు తరువాత';
@@ -303,9 +294,6 @@ class AppLocalizationsTe extends AppLocalizations {
       'దయచేసి చివరి లెక్కింపు తేదీని ఎంచుకోండి.';
 
   @override
-  String get finalDateAfterStartDate => 'తుది తేదీ ప్రారంభ తేదీ తర్వాత ఉండాలి.';
-
-  @override
   String get pleaseSelectPartPaymentDate =>
       'దయచేసి పాక్షిక చెల్లింపు తేదీని ఎంచుకోండి.';
 
@@ -330,10 +318,6 @@ class AppLocalizationsTe extends AppLocalizations {
       'అసలు మొత్తం చెల్లించిన తేదీ రుణ ప్రారంభ తేదీ తరువాత ఉండాలి.';
 
   @override
-  String get interestPaidCannotBeNegative =>
-      'చెల్లించిన వడ్డీ ప్రతికూలంగా ఉండకూడదు.';
-
-  @override
   String get invalidAnnualRate =>
       'దయచేసి సరైన వార్షిక వడ్డీ రేటును నమోదు చేయండి.';
 
@@ -345,19 +329,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get year => 'సంవత్సరం';
 
   @override
-  String get years => 'సంవత్సరాలు';
-
-  @override
   String get month => 'నెల';
 
   @override
-  String get months => 'నెలలు';
-
-  @override
   String get day => 'రోజు';
-
-  @override
-  String get days => 'రోజులు';
 
   @override
   String get disclaimer =>
@@ -416,6 +391,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get finalPayable => 'చివరి చెల్లించవలసిన మొత్తం';
 
   @override
+  String get interestPaidCannotBeNegative =>
+      'చెల్లించిన వడ్డీ ప్రతికూలంగా ఉండకూడదు.';
+
+  @override
   String get paymentHistory => 'చెల్లింపు చరిత్ర';
 
   @override
@@ -425,10 +404,28 @@ class AppLocalizationsTe extends AppLocalizations {
   String get totalCalculatedInterest => 'మొత్తం లెక్కించిన వడ్డీ';
 
   @override
+  String get paymentDate => 'చెల్లింపు తేదీ';
+
+  @override
   String get paymentAmount => 'చెల్లింపు మొత్తం';
 
   @override
+  String get appliedToInterest => 'వడ్డీకి వర్తింపజేయబడింది';
+
+  @override
+  String get appliedToPrincipal => 'అసలుకు వర్తింపజేయబడింది';
+
+  @override
   String get payment => 'చెల్లింపు';
+
+  @override
+  String get years => 'సంవత్సరాలు';
+
+  @override
+  String get days => 'రోజులు';
+
+  @override
+  String get months => 'నెలలు';
 
   @override
   String get invalidDuration => 'చెల్లని వ్యవధి';
@@ -451,6 +448,9 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get selectFinalCalculationDate =>
       'దయచేసి తుది లెక్కింపు తేదీని ఎంచుకోండి.';
+
+  @override
+  String get finalDateAfterStartDate => 'తుది తేదీ ప్రారంభ తేదీ తర్వాత ఉండాలి.';
 
   @override
   String get selectPartPaymentDate => 'దయచేసి పార్ట్ పేమెంట్ తేదీని ఎంచుకోండి.';
@@ -515,4 +515,10 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get comingSoon => 'త్వరలో అందుబాటులో ఉంటుంది';
+
+  @override
+  String get kannada => 'Kannada';
+
+  @override
+  String get tamil => 'Tamil';
 }
