@@ -23,6 +23,7 @@ class LocalizedPdfPageRenderer {
       'mr' => 'NotoSansDevanagari',
       'ml' => 'NotoSansMalayalam',
       'or' => 'NotoSansOriya',
+      'de' => 'NotoSans',
       'kn' => 'NotoSansKannada',
       'ta' => 'NotoSansTamil',
       'bn' => 'NotoSansBengali',

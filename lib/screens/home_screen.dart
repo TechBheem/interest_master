@@ -1073,6 +1073,7 @@ class _HomeScreenState extends State<HomeScreen> {
       'mr' => 'assets/fonts/NotoSansDevanagari-Regular.ttf',
       'ml' => 'assets/fonts/NotoSansMalayalam-Regular.ttf',
       'or' => 'assets/fonts/NotoSansOriya-Regular.ttf',
+      'de' => 'assets/fonts/NotoSans-Regular.ttf',
       'kn' => 'assets/fonts/NotoSansKannada-Regular.ttf',
       'ta' => 'assets/fonts/NotoSansTamil-Regular.ttf',
       'bn' => 'assets/fonts/NotoSansBengali-Regular.ttf',
@@ -1203,6 +1204,7 @@ class _HomeScreenState extends State<HomeScreen> {
       'mr',
       'ml',
       'or',
+      'de',
     }.contains(languageCode);
     showModalBottomSheet<void>(
       context: context,
@@ -1323,6 +1325,8 @@ class _HomeScreenState extends State<HomeScreen> {
               const PopupMenuItem(value: Locale('ml'), child: Text('മലയാളം')),
 
               const PopupMenuItem(value: Locale('or'), child: Text('ଓଡ଼ିଆ')),
+
+              const PopupMenuItem(value: Locale('de'), child: Text('Deutsch')),
             ],
           ),
         ],
