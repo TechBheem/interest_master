@@ -1070,6 +1070,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final String fontAsset = switch (languageCode) {
       'te' => 'assets/fonts/NotoSansTelugu-Regular.ttf',
       'hi' => 'assets/fonts/NotoSansDevanagari-Regular.ttf',
+      'kn' => 'assets/fonts/NotoSansKannada-Regular.ttf',
+      'ta' => 'assets/fonts/NotoSansTamil-Regular.ttf',
       _ => 'assets/fonts/NotoSans-Regular.ttf',
     };
 
@@ -1085,7 +1087,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final l10n = AppLocalizations.of(context)!;
     final shareText = buildShareText();
 
-    if (languageCode == 'te' || languageCode == 'hi') {
+    if (<String>{'te', 'hi', 'kn', 'ta'}.contains(languageCode)) {
       final Uint8List localizedPage = await LocalizedPdfPageRenderer.render(
         languageCode: languageCode,
         title: l10n.appTitle,
@@ -1177,8 +1179,13 @@ class _HomeScreenState extends State<HomeScreen> {
   void showShareOptions() {
     final String languageCode = Localizations.localeOf(context).languageCode;
 
-    final bool isPdfAvailable =
-        languageCode == 'en' || languageCode == 'te' || languageCode == 'hi';
+    final bool isPdfAvailable = <String>{
+      'en',
+      'te',
+      'hi',
+      'kn',
+      'ta',
+    }.contains(languageCode);
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -1284,6 +1291,10 @@ class _HomeScreenState extends State<HomeScreen> {
               const PopupMenuItem(value: Locale('te'), child: Text('తెలుగు')),
 
               const PopupMenuItem(value: Locale('hi'), child: Text('हिन्दी')),
+
+              const PopupMenuItem(value: Locale('kn'), child: Text('ಕನ್ನಡ')),
+
+              const PopupMenuItem(value: Locale('ta'), child: Text('தமிழ்')),
             ],
           ),
         ],

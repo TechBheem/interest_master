@@ -16,8 +16,7 @@ class InterestMasterApp extends StatefulWidget {
   }
 
   @override
-  State<InterestMasterApp> createState() =>
-      InterestMasterAppState();
+  State<InterestMasterApp> createState() => InterestMasterAppState();
 }
 
 class InterestMasterAppState extends State<InterestMasterApp> {
@@ -40,6 +39,8 @@ class InterestMasterAppState extends State<InterestMasterApp> {
         Locale('en'),
         Locale('te'),
         Locale('hi'),
+        Locale('kn'),
+        Locale('ta'),
       ],
 
       localizationsDelegates: const [
@@ -52,10 +53,7 @@ class InterestMasterAppState extends State<InterestMasterApp> {
 
       title: 'Interest Master',
 
-      theme: ThemeData(
-        colorSchemeSeed: Colors.deepPurple,
-        useMaterial3: true,
-      ),
+      theme: ThemeData(colorSchemeSeed: Colors.deepPurple, useMaterial3: true),
 
       home: const HomeScreen(),
     );
