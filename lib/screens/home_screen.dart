@@ -1070,8 +1070,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final String fontAsset = switch (languageCode) {
       'te' => 'assets/fonts/NotoSansTelugu-Regular.ttf',
       'hi' => 'assets/fonts/NotoSansDevanagari-Regular.ttf',
+      'mr' => 'assets/fonts/NotoSansDevanagari-Regular.ttf',
+      'ml' => 'assets/fonts/NotoSansMalayalam-Regular.ttf',
+      'or' => 'assets/fonts/NotoSansOriya-Regular.ttf',
       'kn' => 'assets/fonts/NotoSansKannada-Regular.ttf',
       'ta' => 'assets/fonts/NotoSansTamil-Regular.ttf',
+      'bn' => 'assets/fonts/NotoSansBengali-Regular.ttf',
+      'gu' => 'assets/fonts/NotoSansGujarati-Regular.ttf',
       _ => 'assets/fonts/NotoSans-Regular.ttf',
     };
 
@@ -1087,7 +1092,15 @@ class _HomeScreenState extends State<HomeScreen> {
     final l10n = AppLocalizations.of(context)!;
     final shareText = buildShareText();
 
-    if (<String>{'te', 'hi', 'kn', 'ta'}.contains(languageCode)) {
+    if (<String>{
+      'te',
+      'hi',
+      'kn',
+      'ta',
+      'bn',
+      'gu',
+      'mr',
+    }.contains(languageCode)) {
       final Uint8List localizedPage = await LocalizedPdfPageRenderer.render(
         languageCode: languageCode,
         title: l10n.appTitle,
@@ -1185,6 +1198,11 @@ class _HomeScreenState extends State<HomeScreen> {
       'hi',
       'kn',
       'ta',
+      'bn',
+      'gu',
+      'mr',
+      'ml',
+      'or',
     }.contains(languageCode);
     showModalBottomSheet<void>(
       context: context,
@@ -1295,6 +1313,16 @@ class _HomeScreenState extends State<HomeScreen> {
               const PopupMenuItem(value: Locale('kn'), child: Text('ಕನ್ನಡ')),
 
               const PopupMenuItem(value: Locale('ta'), child: Text('தமிழ்')),
+
+              const PopupMenuItem(value: Locale('bn'), child: Text('বাংলা')),
+
+              const PopupMenuItem(value: Locale('gu'), child: Text('ગુજરાતી')),
+
+              const PopupMenuItem(value: Locale('mr'), child: Text('मराठी')),
+
+              const PopupMenuItem(value: Locale('ml'), child: Text('മലയാളം')),
+
+              const PopupMenuItem(value: Locale('or'), child: Text('ଓଡ଼ିଆ')),
             ],
           ),
         ],

@@ -41,6 +41,11 @@ class InterestMasterAppState extends State<InterestMasterApp> {
         Locale('hi'),
         Locale('kn'),
         Locale('ta'),
+        Locale('bn'),
+        Locale('gu'),
+        Locale('mr'),
+        Locale('ml'),
+        Locale('or'),
       ],
 
       localizationsDelegates: const [

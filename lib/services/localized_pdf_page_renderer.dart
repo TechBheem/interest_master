@@ -20,8 +20,13 @@ class LocalizedPdfPageRenderer {
     final String fontFamily = switch (languageCode) {
       'te' => 'NotoSansTelugu',
       'hi' => 'NotoSansDevanagari',
+      'mr' => 'NotoSansDevanagari',
+      'ml' => 'NotoSansMalayalam',
+      'or' => 'NotoSansOriya',
       'kn' => 'NotoSansKannada',
       'ta' => 'NotoSansTamil',
+      'bn' => 'NotoSansBengali',
+      'gu' => 'NotoSansGujarati',
       _ => 'NotoSans',
     };
 
