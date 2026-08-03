@@ -517,8 +517,8 @@ class AppLocalizationsTe extends AppLocalizations {
   String get comingSoon => 'త్వరలో అందుబాటులో ఉంటుంది';
 
   @override
-  String get kannada => 'Kannada';
+  String get kannada => 'కన్నడ';
 
   @override
-  String get tamil => 'Tamil';
+  String get tamil => 'తమిళం';
 }

@@ -508,8 +508,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get comingSoon => 'जल्द उपलब्ध होगा';
 
   @override
-  String get kannada => 'Kannada';
+  String get kannada => 'कन्नड़';
 
   @override
-  String get tamil => 'Tamil';
+  String get tamil => 'तमिल';
 }
