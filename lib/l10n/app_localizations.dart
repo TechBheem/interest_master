@@ -1063,6 +1063,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tamil'**
   String get tamil;
+
+  /// No description provided for @euro.
+  ///
+  /// In en, this message translates to:
+  /// **'Euro'**
+  String get euro;
+
+  /// No description provided for @singaporeDollar.
+  ///
+  /// In en, this message translates to:
+  /// **'Singapore Dollar'**
+  String get singaporeDollar;
+
+  /// No description provided for @currencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currencyLabel;
+
+  /// No description provided for @indianRupee.
+  ///
+  /// In en, this message translates to:
+  /// **'Indian Rupee'**
+  String get indianRupee;
+
+  /// No description provided for @britishPound.
+  ///
+  /// In en, this message translates to:
+  /// **'British Pound'**
+  String get britishPound;
+
+  /// No description provided for @australianDollar.
+  ///
+  /// In en, this message translates to:
+  /// **'Australian Dollar'**
+  String get australianDollar;
+
+  /// No description provided for @japaneseYen.
+  ///
+  /// In en, this message translates to:
+  /// **'Japanese Yen'**
+  String get japaneseYen;
+
+  /// No description provided for @canadianDollar.
+  ///
+  /// In en, this message translates to:
+  /// **'Canadian Dollar'**
+  String get canadianDollar;
+
+  /// No description provided for @swissFranc.
+  ///
+  /// In en, this message translates to:
+  /// **'Swiss Franc'**
+  String get swissFranc;
+
+  /// No description provided for @usDollar.
+  ///
+  /// In en, this message translates to:
+  /// **'US Dollar'**
+  String get usDollar;
+
+  /// No description provided for @uaeDirham.
+  ///
+  /// In en, this message translates to:
+  /// **'UAE Dirham'**
+  String get uaeDirham;
 }
 
 class _AppLocalizationsDelegate

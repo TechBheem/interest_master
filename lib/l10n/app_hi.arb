@@ -164,5 +164,16 @@
     "professionalInterestCalculationReport":  "व्यावसायिक ब्याज गणना रिपोर्ट",
     "comingSoon":  "जल्द उपलब्ध होगा",
     "kannada":  "कन्नड़",
-    "tamil":  "तमिल"
+    "tamil":  "तमिल",
+    "euro":  "यूरो",
+    "singaporeDollar":  "सिंगापुर डॉलर",
+    "currencyLabel":  "मुद्रा",
+    "indianRupee":  "भारतीय रुपया",
+    "britishPound":  "ब्रिटिश पाउंड",
+    "australianDollar":  "ऑस्ट्रेलियाई डॉलर",
+    "japaneseYen":  "जापानी येन",
+    "canadianDollar":  "कनाडाई डॉलर",
+    "swissFranc":  "स्विस फ़्रैंक",
+    "usDollar":  "अमेरिकी डॉलर",
+    "uaeDirham":  "यूएई दिरहम"
 }

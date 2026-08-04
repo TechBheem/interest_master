@@ -522,4 +522,37 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get tamil => 'ತಮಿಳು';
+
+  @override
+  String get euro => 'ಯೂರೋ';
+
+  @override
+  String get singaporeDollar => 'ಸಿಂಗಾಪುರ್ ಡಾಲರ್';
+
+  @override
+  String get currencyLabel => 'ಕರೆನ್ಸಿ';
+
+  @override
+  String get indianRupee => 'ಭಾರತೀಯ ರೂಪಾಯಿ';
+
+  @override
+  String get britishPound => 'ಬ್ರಿಟಿಷ್ ಪೌಂಡ್';
+
+  @override
+  String get australianDollar => 'ಆಸ್ಟ್ರೇಲಿಯನ್ ಡಾಲರ್';
+
+  @override
+  String get japaneseYen => 'ಜಪಾನೀಸ್ ಯೆನ್';
+
+  @override
+  String get canadianDollar => 'ಕೆನಡಿಯನ್ ಡಾಲರ್';
+
+  @override
+  String get swissFranc => 'ಸ್ವಿಸ್ ಫ್ರಾಂಕ್';
+
+  @override
+  String get usDollar => 'ಅಮೆರಿಕನ್ ಡಾಲರ್';
+
+  @override
+  String get uaeDirham => 'ಯುಎಇ ದಿರ್ಹಮ್';
 }

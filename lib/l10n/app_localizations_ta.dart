@@ -521,4 +521,37 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tamil => 'தமிழ்';
+
+  @override
+  String get euro => 'யூரோ';
+
+  @override
+  String get singaporeDollar => 'சிங்கப்பூர் டாலர்';
+
+  @override
+  String get currencyLabel => 'நாணயம்';
+
+  @override
+  String get indianRupee => 'இந்திய ரூபாய்';
+
+  @override
+  String get britishPound => 'பிரிட்டிஷ் பவுண்ட்';
+
+  @override
+  String get australianDollar => 'ஆஸ்திரேலிய டாலர்';
+
+  @override
+  String get japaneseYen => 'ஜப்பானிய யென்';
+
+  @override
+  String get canadianDollar => 'கனடிய டாலர்';
+
+  @override
+  String get swissFranc => 'சுவிஸ் பிராங்க்';
+
+  @override
+  String get usDollar => 'அமெரிக்க டாலர்';
+
+  @override
+  String get uaeDirham => 'ஐக்கிய அரபு திர்ஹாம்';
 }

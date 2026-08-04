@@ -513,4 +513,37 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get tamil => 'तमिळ';
+
+  @override
+  String get euro => 'युरो';
+
+  @override
+  String get singaporeDollar => 'सिंगापूर डॉलर';
+
+  @override
+  String get currencyLabel => 'चलन';
+
+  @override
+  String get indianRupee => 'भारतीय रुपया';
+
+  @override
+  String get britishPound => 'ब्रिटिश पाउंड';
+
+  @override
+  String get australianDollar => 'ऑस्ट्रेलियन डॉलर';
+
+  @override
+  String get japaneseYen => 'जपानी येन';
+
+  @override
+  String get canadianDollar => 'कॅनेडियन डॉलर';
+
+  @override
+  String get swissFranc => 'स्विस फ्रँक';
+
+  @override
+  String get usDollar => 'अमेरिकन डॉलर';
+
+  @override
+  String get uaeDirham => 'यूएई दिरहम';
 }

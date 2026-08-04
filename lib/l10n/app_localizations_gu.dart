@@ -515,4 +515,37 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get tamil => 'તમિલ';
+
+  @override
+  String get euro => 'યુરો';
+
+  @override
+  String get singaporeDollar => 'સિંગાપુર ડોલર';
+
+  @override
+  String get currencyLabel => 'ચલણ';
+
+  @override
+  String get indianRupee => 'ભારતીય રૂપિયો';
+
+  @override
+  String get britishPound => 'બ્રિટિશ પાઉન્ડ';
+
+  @override
+  String get australianDollar => 'ઓસ્ટ્રેલિયન ડોલર';
+
+  @override
+  String get japaneseYen => 'જાપાની યેન';
+
+  @override
+  String get canadianDollar => 'કેનેડિયન ડોલર';
+
+  @override
+  String get swissFranc => 'સ્વિસ ફ્રાંક';
+
+  @override
+  String get usDollar => 'અમેરિકન ડોલર';
+
+  @override
+  String get uaeDirham => 'યુએઈ દિરહામ';
 }

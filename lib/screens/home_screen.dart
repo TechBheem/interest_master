@@ -1,3 +1,6 @@
+import '../models/currency_option.dart';
+import '../services/currency_service.dart';
+
 import 'dart:math';
 import '../main.dart';
 import '../l10n/app_localizations.dart';
@@ -58,6 +61,8 @@ class _HomeScreenState extends State<HomeScreen> {
   String interestType = 'Simple Interest';
 
   String rateType = 'Rupees per ₹100 per month';
+
+  CurrencyOption selectedCurrency = CurrencyService.inr;
 
   String paymentMethod = 'No payment';
 
@@ -825,7 +830,96 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String formatCurrency(double value) {
-    return '₹${value.toStringAsFixed(2)}';
+    return CurrencyService.format(value, selectedCurrency);
+  }
+
+  Widget _currencyPrefixIcon() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          selectedCurrency.symbol,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+
+  String _replaceRupeeSymbol(String text) {
+    return text.replaceAll('₹', selectedCurrency.symbol);
+  }
+
+  String _localizedCurrencyRateLabel() {
+    final l10n = AppLocalizations.of(context)!;
+    return _replaceRupeeSymbol(l10n.rupeesPerHundredPerMonth);
+  }
+
+  String _localizedMonthlyRateLabel() {
+    final l10n = AppLocalizations.of(context)!;
+    return _replaceRupeeSymbol(l10n.monthlyInterestPerHundred);
+  }
+
+  String _localizedMonthlyRateHelp() {
+    final l10n = AppLocalizations.of(context)!;
+    return _replaceRupeeSymbol(l10n.monthlyRateHelp);
+  }
+
+  String _localizedPerHundredPerMonth() {
+    final l10n = AppLocalizations.of(context)!;
+    return _replaceRupeeSymbol(l10n.perHundredPerMonth);
+  }
+
+  String _localizedCurrencyName(CurrencyOption currency) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return switch (currency.code) {
+      'INR' => l10n.indianRupee,
+      'USD' => l10n.usDollar,
+      'EUR' => l10n.euro,
+      'GBP' => l10n.britishPound,
+      'JPY' => l10n.japaneseYen,
+      'AED' => l10n.uaeDirham,
+      'CHF' => l10n.swissFranc,
+      'CAD' => l10n.canadianDollar,
+      'AUD' => l10n.australianDollar,
+      'SGD' => l10n.singaporeDollar,
+      _ => currency.name,
+    };
+  }
+
+  Widget _buildCurrencySelector() {
+    return DropdownButtonFormField<CurrencyOption>(
+      key: ValueKey<String>(selectedCurrency.code),
+      initialValue: selectedCurrency,
+      decoration: InputDecoration(
+        labelText: AppLocalizations.of(context)!.currencyLabel,
+        prefixIcon: _currencyPrefixIcon(),
+        border: const OutlineInputBorder(),
+      ),
+      isExpanded: true,
+      items: CurrencyService.supportedCurrencies
+          .map(
+            (CurrencyOption currency) => DropdownMenuItem<CurrencyOption>(
+              value: currency,
+              child: Text(
+                '${currency.flag} ${_localizedCurrencyName(currency)} (${currency.code})',
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          )
+          .toList(),
+      onChanged: (CurrencyOption? currency) {
+        if (currency == null || currency == selectedCurrency) {
+          return;
+        }
+
+        setState(() {
+          selectedCurrency = currency;
+          clearResult();
+        });
+      },
+    );
   }
 
   @override
@@ -941,7 +1035,9 @@ class _HomeScreenState extends State<HomeScreen> {
     DateTime currentDate = startDate!;
 
     for (final payment in payments) {
-      debugPrint('Payment: ${payment.date} - ₹${payment.amount}');
+      debugPrint(
+        'Payment: ${payment.date} - ${formatCurrency(payment.amount)}',
+      );
       final int days = payment.date.difference(currentDate).inDays;
 
       if (days > 0 && currentPrincipal > 0) {
@@ -1001,11 +1097,11 @@ class _HomeScreenState extends State<HomeScreen> {
       return '${annualRateController.text.trim()} ${l10n.perYear}';
     }
 
-    return '${monthlyRateController.text.trim()} per 100/month';
+    return '${monthlyRateController.text.trim()} ${_localizedPerHundredPerMonth()}';
   }
 
   String formatPdfCurrency(double amount) {
-    return 'Rs. ${amount.toStringAsFixed(2)}';
+    return CurrencyService.format(amount, selectedCurrency);
   }
 
   String buildShareText() {
@@ -1342,6 +1438,9 @@ class _HomeScreenState extends State<HomeScreen> {
               _buildHeaderCard(),
               const SizedBox(height: 18),
 
+              _buildCurrencySelector(),
+              const SizedBox(height: 18),
+
               _buildPrincipalField(),
               const SizedBox(height: 16),
 
@@ -1548,7 +1647,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       labelText: AppLocalizations.of(
                                         context,
                                       )!.amount,
-                                      prefixIcon: Icon(Icons.currency_rupee),
+                                      prefixIcon: _currencyPrefixIcon(),
                                       border: OutlineInputBorder(),
                                       isDense: true,
                                     ),
@@ -1672,7 +1771,7 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: InputDecoration(
         labelText: l10n.principalAmount,
         hintText: l10n.principalHint,
-        prefixIcon: const Icon(Icons.currency_rupee),
+        prefixIcon: _currencyPrefixIcon(),
         border: const OutlineInputBorder(),
       ),
     );
@@ -1722,7 +1821,7 @@ class _HomeScreenState extends State<HomeScreen> {
       items: [
         DropdownMenuItem(
           value: 'Rupees per ₹100 per month',
-          child: Text(l10n.rupeesPerHundredPerMonth),
+          child: Text(_localizedCurrencyRateLabel()),
         ),
         DropdownMenuItem(
           value: 'Annual Percentage',
@@ -1767,11 +1866,11 @@ class _HomeScreenState extends State<HomeScreen> {
         setState(clearResult);
       },
       decoration: InputDecoration(
-        labelText: l10n.monthlyInterestPerHundred,
+        labelText: _localizedMonthlyRateLabel(),
         hintText: l10n.monthlyRateHint,
-        helperText: l10n.monthlyRateHelp,
-        prefixIcon: const Icon(Icons.currency_rupee),
-        suffixText: l10n.perHundredPerMonth,
+        helperText: _localizedMonthlyRateHelp(),
+        prefixIcon: _currencyPrefixIcon(),
+        suffixText: _localizedPerHundredPerMonth(),
         border: const OutlineInputBorder(),
       ),
     );
@@ -1991,7 +2090,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: InputDecoration(
                   labelText: l10n.partPaymentAmount,
                   hintText: l10n.paymentAmountHint,
-                  prefixIcon: const Icon(Icons.currency_rupee),
+                  prefixIcon: _currencyPrefixIcon(),
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -2058,7 +2157,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: InputDecoration(
                   labelText: l10n.interestPaidSettlement,
                   hintText: l10n.interestPaidHint,
-                  prefixIcon: const Icon(Icons.currency_rupee),
+                  prefixIcon: _currencyPrefixIcon(),
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -2310,7 +2409,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return '${annualRateController.text.trim()} ${l10n.perYear}';
       }
 
-      return '${monthlyRateController.text.trim()} per 100/month';
+      return '${monthlyRateController.text.trim()} ${_localizedPerHundredPerMonth()}';
     }
 
     return Card(

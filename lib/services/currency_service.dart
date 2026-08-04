@@ -84,39 +84,29 @@ class CurrencyService {
 
   static CurrencyOption findByCode(String code) {
     return supportedCurrencies.firstWhere(
-      (currency) => currency.code == code,
+      (CurrencyOption currency) => currency.code == code,
       orElse: () => inr,
     );
   }
 
-  static String format(
-    double value,
-    CurrencyOption currency, {
-    bool includeCode = false,
-  }) {
-    final NumberFormat numberFormat = NumberFormat.currency(
+  static String format(double value, CurrencyOption currency) {
+    final NumberFormat formatter = NumberFormat.currency(
       locale: currency.locale,
-      symbol: '',
+      symbol: currency.symbol,
       decimalDigits: currency.decimalDigits,
     );
 
-    final String amount = numberFormat.format(value).trim();
-
-    final String formatted = currency.symbolAfterAmount
-        ? '$amount ${currency.symbol}'
-        : '${currency.symbol}$amount';
-
-    return includeCode ? '$formatted ${currency.code}' : formatted;
+    return formatter.format(value);
   }
 
   static String compact(double value, CurrencyOption currency) {
-    final NumberFormat numberFormat = NumberFormat.compactCurrency(
+    final NumberFormat formatter = NumberFormat.compactCurrency(
       locale: currency.locale,
       symbol: currency.symbol,
       decimalDigits: currency.decimalDigits == 0 ? 0 : 1,
     );
 
-    return numberFormat.format(value);
+    return formatter.format(value);
   }
 
   static String perHundredPerMonth(CurrencyOption currency) {
@@ -125,7 +115,6 @@ class CurrencyService {
 
   static String monthlyRateDescription(double rate, CurrencyOption currency) {
     final String rateText = rate.toStringAsFixed(2);
-
     return '$rateText per ${currency.symbol}100 per month';
   }
 }
