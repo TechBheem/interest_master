@@ -96,7 +96,16 @@ class CurrencyService {
       decimalDigits: currency.decimalDigits,
     );
 
-    return formatter.format(value);
+    final String formatted = formatter.format(value);
+    final String symbol = currency.symbol;
+
+    if (formatted.startsWith(symbol) &&
+        formatted.length > symbol.length &&
+        !RegExp(r'\s').hasMatch(formatted[symbol.length])) {
+      return '$symbol ${formatted.substring(symbol.length)}';
+    }
+
+    return formatted;
   }
 
   static String compact(double value, CurrencyOption currency) {
