@@ -1160,122 +1160,34 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> exportCalculationAsPdf() async {
-    final document = pw.Document();
+    final pw.Document document = pw.Document();
+
     final String languageCode = Localizations.localeOf(context).languageCode;
 
-    final String fontAsset = switch (languageCode) {
-      'te' => 'assets/fonts/NotoSansTelugu-Regular.ttf',
-      'hi' => 'assets/fonts/NotoSansDevanagari-Regular.ttf',
-      'mr' => 'assets/fonts/NotoSansDevanagari-Regular.ttf',
-      'ml' => 'assets/fonts/NotoSansMalayalam-Regular.ttf',
-      'or' => 'assets/fonts/NotoSansOriya-Regular.ttf',
-      'de' => 'assets/fonts/NotoSans-Regular.ttf',
-      'kn' => 'assets/fonts/NotoSansKannada-Regular.ttf',
-      'ta' => 'assets/fonts/NotoSansTamil-Regular.ttf',
-      'bn' => 'assets/fonts/NotoSansBengali-Regular.ttf',
-      'gu' => 'assets/fonts/NotoSansGujarati-Regular.ttf',
-      _ => 'assets/fonts/NotoSans-Regular.ttf',
-    };
+    if (!mounted) return;
 
-    final ByteData fontData = await rootBundle.load(fontAsset);
-    final pw.Font regularFont = pw.Font.ttf(fontData);
-    final pw.Font boldFont = regularFont;
-    final logoBytes = await rootBundle.load(
-      'assets/images/interest_master_logo.png',
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+
+    final String shareText = buildShareText();
+
+    final Uint8List localizedPage = await LocalizedPdfPageRenderer.render(
+      languageCode: languageCode,
+      title: l10n.appTitle,
+      subtitle: l10n.professionalInterestCalculationReport,
+      body: shareText,
     );
 
-    final logoImage = pw.MemoryImage(logoBytes.buffer.asUint8List());
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    final shareText = buildShareText();
-
-    if (<String>{
-      'te',
-      'hi',
-      'kn',
-      'ta',
-      'bn',
-      'gu',
-      'mr',
-    }.contains(languageCode)) {
-      final Uint8List localizedPage = await LocalizedPdfPageRenderer.render(
-        languageCode: languageCode,
-        title: l10n.appTitle,
-        subtitle: l10n.professionalInterestCalculationReport,
-        body: shareText,
-      );
-
-      final pw.MemoryImage pageImage = pw.MemoryImage(localizedPage);
-
-      document.addPage(
-        pw.Page(
-          pageFormat: PdfPageFormat.a4,
-          margin: pw.EdgeInsets.zero,
-          build: (pw.Context context) {
-            return pw.FullPage(
-              ignoreMargins: true,
-              child: pw.Image(pageImage, fit: pw.BoxFit.contain),
-            );
-          },
-        ),
-      );
-
-      await Printing.sharePdf(
-        bytes: await document.save(),
-        filename: 'interest_master_calculation.pdf',
-      );
-
-      return;
-    }
+    final pw.MemoryImage pageImage = pw.MemoryImage(localizedPage);
 
     document.addPage(
-      pw.MultiPage(
-        pageTheme: pw.PageTheme(
-          pageFormat: PdfPageFormat.a4,
-          margin: const pw.EdgeInsets.all(32),
-          theme: pw.ThemeData.withFont(base: regularFont, bold: boldFont),
-        ),
-        build: (pw.Context pdfContext) {
-          return [
-            pw.Row(
-              children: [
-                pw.Image(logoImage, width: 55, height: 55),
-                pw.SizedBox(width: 16),
-                pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.Text(
-                      l10n.appTitle,
-                      style: pw.TextStyle(font: boldFont, fontSize: 24),
-                    ),
-                    pw.Text(
-                      'Professional Interest Calculation Report',
-                      style: pw.TextStyle(
-                        font: regularFont,
-                        fontSize: 12,
-                        color: PdfColors.grey700,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-
-            pw.SizedBox(height: 16),
-
-            pw.Divider(),
-
-            pw.SizedBox(height: 16),
-
-            pw.Text(
-              shareText,
-              style: pw.TextStyle(
-                font: regularFont,
-                fontSize: 12,
-                lineSpacing: 5,
-              ),
-            ),
-          ];
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        margin: pw.EdgeInsets.zero,
+        build: (pw.Context context) {
+          return pw.FullPage(
+            ignoreMargins: true,
+            child: pw.Image(pageImage, fit: pw.BoxFit.contain),
+          );
         },
       ),
     );
@@ -1295,12 +1207,13 @@ class _HomeScreenState extends State<HomeScreen> {
       'hi',
       'kn',
       'ta',
+      'ml',
       'bn',
       'gu',
       'mr',
-      'ml',
       'or',
       'de',
+      'ar',
     }.contains(languageCode);
     showModalBottomSheet<void>(
       context: context,
@@ -1423,6 +1336,8 @@ class _HomeScreenState extends State<HomeScreen> {
               const PopupMenuItem(value: Locale('or'), child: Text('ଓଡ଼ିଆ')),
 
               const PopupMenuItem(value: Locale('de'), child: Text('Deutsch')),
+
+              const PopupMenuItem(value: Locale('ar'), child: Text('العربية')),
             ],
           ),
         ],

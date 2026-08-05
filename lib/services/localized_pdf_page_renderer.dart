@@ -16,6 +16,7 @@ class LocalizedPdfPageRenderer {
     const double pageHeight = 1754;
     const double left = 72;
     const double right = 72;
+    final bool isRtl = languageCode == 'ar';
 
     final String fontFamily = switch (languageCode) {
       'te' => 'NotoSansTelugu',
@@ -23,6 +24,7 @@ class LocalizedPdfPageRenderer {
       'mr' => 'NotoSansDevanagari',
       'ml' => 'NotoSansMalayalam',
       'or' => 'NotoSansOriya',
+      'ar' => 'NotoSansArabic',
       'de' => 'NotoSans',
       'kn' => 'NotoSansKannada',
       'ta' => 'NotoSansTamil',
@@ -55,33 +57,31 @@ class LocalizedPdfPageRenderer {
     final ui.FrameInfo logoFrame = await logoCodec.getNextFrame();
     final ui.Image logo = logoFrame.image;
 
+    final double logoLeft = isRtl ? pageWidth - right - 120 : left;
+
     paintImage(
       canvas: canvas,
-      rect: const Rect.fromLTWH(left, 72, 120, 120),
+      rect: Rect.fromLTWH(logoLeft, 72, 120, 120),
       image: logo,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.high,
     );
 
+    final double headerTextLeft = isRtl ? left : left + 150;
+
+    final double headerTextWidth = pageWidth - left - right - 150;
+
     _drawText(
       canvas: canvas,
       text: title,
-      offset: const Offset(left + 150, 80),
-      maxWidth: pageWidth - left - right - 150,
+      offset: Offset(headerTextLeft, 80),
+      maxWidth: headerTextWidth,
       fontFamily: fontFamily,
       fontSize: 42,
       fontWeight: FontWeight.w700,
       color: Colors.black,
-    );
-
-    _drawText(
-      canvas: canvas,
-      text: subtitle,
-      offset: const Offset(left + 150, 140),
-      maxWidth: pageWidth - left - right - 150,
-      fontFamily: 'NotoSans',
-      fontSize: 23,
-      color: Colors.grey.shade700,
+      textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
+      textAlign: isRtl ? TextAlign.right : TextAlign.left,
     );
 
     canvas.drawLine(
@@ -101,8 +101,21 @@ class LocalizedPdfPageRenderer {
       fontSize: 24,
       height: 1.65,
       color: Colors.black,
+      textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
+      textAlign: isRtl ? TextAlign.right : TextAlign.left,
     );
 
+    _drawText(
+      canvas: canvas,
+      text: subtitle,
+      offset: Offset(headerTextLeft, 140),
+      maxWidth: headerTextWidth,
+      fontFamily: fontFamily,
+      fontSize: 23,
+      color: Colors.grey.shade700,
+      textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
+      textAlign: isRtl ? TextAlign.right : TextAlign.left,
+    );
     final ui.Picture picture = recorder.endRecording();
     final ui.Image renderedPage = await picture.toImage(
       pageWidth.toInt(),
@@ -133,6 +146,8 @@ class LocalizedPdfPageRenderer {
     required Color color,
     FontWeight fontWeight = FontWeight.normal,
     double height = 1.3,
+    TextDirection textDirection = TextDirection.ltr,
+    TextAlign textAlign = TextAlign.left,
   }) {
     final TextPainter painter = TextPainter(
       text: TextSpan(
@@ -145,10 +160,14 @@ class LocalizedPdfPageRenderer {
           color: color,
         ),
       ),
-      textDirection: TextDirection.ltr,
-      textAlign: TextAlign.left,
+      textDirection: textDirection,
+      textAlign: textAlign,
     )..layout(maxWidth: maxWidth);
 
-    painter.paint(canvas, offset);
+    final double paintX = textDirection == TextDirection.rtl
+        ? offset.dx + maxWidth - painter.width
+        : offset.dx;
+
+    painter.paint(canvas, Offset(paintX, offset.dy));
   }
 }
